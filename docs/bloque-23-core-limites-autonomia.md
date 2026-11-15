@@ -13,13 +13,13 @@ El agente analiza Iranian Churn y propone operaciones de preparación a partir d
 
 ## Aprobación humana
 
-Las cuatro herramientas se ejecutan de forma autónoma por su alcance de lectura y cálculo en memoria. El riesgo medio corresponde a la escritura reversible que inicia el usuario desde la consola. `etl analizar` guarda el plan y su vista previa en un directorio nuevo. `etl aplicar --plan …` autoriza explícitamente crear la copia procesada con el plan elegido.
+Las cuatro herramientas se ejecutan de forma autónoma por su alcance de lectura y cálculo en memoria. El riesgo medio corresponde a la escritura reversible que inicia el usuario desde la consola. `etl analizar` guarda el plan y su vista previa en un directorio nuevo. Con la ruta predeterminada, `python -m src.etl aplicar --plan salidas/analisis/plan_etl.json` autoriza explícitamente crear la copia procesada con ese plan.
 
 Antes de escribir la copia, la CLI comprueba la huella del CSV, las decisiones por columna y su compatibilidad con el dominio y el objetivo. Un directorio existente se rechaza y el CSV de origen se conserva. El riesgo alto, definido en la actividad como escritura irreversible con impacto económico, queda fuera de las capacidades del agente y de su CLI.
 
 ## Revisión de trazas
 
-Revisar todas las ejecuciones después de modificar las herramientas o el prompt. Durante el uso regular, revisar semanalmente hasta 20 trazas recientes. Para cada ejecución se comprueba que el perfil preceda a la vista previa, que los argumentos coincidan con las columnas observadas y que la respuesta refleje el impacto calculado. Las llamadas consecutivas con los mismos argumentos, las operaciones rechazadas y las cifras que contradigan el perfil se revisan como anomalías.
+La revisión abarca todas las ejecuciones posteriores a un cambio de herramientas o del prompt. Durante el uso regular se revisan semanalmente hasta 20 trazas recientes. Para cada ejecución se comprueba que el perfil preceda a la vista previa, que los argumentos coincidan con las columnas observadas y que la respuesta refleje el impacto calculado. Las llamadas consecutivas con los mismos argumentos, las operaciones rechazadas y las cifras que contradigan el perfil se revisan como anomalías.
 
 La copia procesada queda asociada al registro de `aplicar` por la huella del plan y del origen. La supervisión comprueba que ambas coincidan con la vista previa y que las cifras del informe coincidan con la copia. Una escritura sin autorización registrada se trata como incidente.
 
