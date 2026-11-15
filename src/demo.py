@@ -7,10 +7,7 @@ import os
 import time
 
 from langchain_core.callbacks import BaseCallbackHandler
-from langchain_core.messages import AIMessage
-from langchain_core.output_parsers import StrOutputParser
-
-from src.agente import construir_agente
+from src.agente import construir_agente, construir_agente_con_memoria, texto_salida_agente
 from src.datos import RAIZ, guardar_json, perfil_publico
 from src.orquestacion import construir_cadena, construir_enrutamiento, crear_modelo, procesar_seguro
 
@@ -41,11 +38,6 @@ def resumir_cadena(resultado):
     ) if k in resultado}
 
 
-def texto_salida_agente(contenido):
-    """LangChain puede devolver texto simple o una lista de bloques de contenido."""
-    return StrOutputParser().invoke(AIMessage(content=contenido))
-
-
 def ejecutar(modo, mensaje, modelo, perfil):
     if modo == "cadena":
         return resumir_cadena(procesar_seguro(construir_cadena(modelo), {"mensaje": mensaje, "perfil": perfil}))
@@ -54,7 +46,10 @@ def ejecutar(modo, mensaje, modelo, perfil):
         if "resultado" not in resultado:
             return resultado
         return {"categoria": resultado["categoria"], **resumir_cadena(resultado["resultado"])}
-    resultado = construir_agente(modelo).invoke({"entrada": mensaje})
+    return resumir_agente(construir_agente(modelo).invoke({"entrada": mensaje}))
+
+
+def resumir_agente(resultado):
     texto = texto_salida_agente(resultado["output"])
     if not texto.strip() or texto.startswith("Agent stopped"):
         raise RuntimeError("El agente no produjo una respuesta final")
@@ -113,9 +108,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--modo", choices=["perfil", "cadena", "enrutamiento", "agente"], default="perfil")
     parser.add_argument("--mensaje", default="Recomienda preparación y validación para predecir abandono.")
+    parser.add_argument("--seguimiento", action="append", default=[],
+                        help="Agrega un turno a la conversación del agente. Puede repetirse.")
     parser.add_argument("--consultar", action="store_true", help="Consulta Gemini y consume cuota")
     parser.add_argument("--evidencias", action="store_true", help="Ejecuta las siete verificaciones reales")
     args = parser.parse_args()
+    if args.seguimiento and (args.modo != "agente" or args.evidencias):
+        parser.error("--seguimiento requiere --modo agente sin --evidencias")
     if args.evidencias:
         if not args.consultar:
             parser.error("--evidencias requiere --consultar")
@@ -125,7 +124,16 @@ def main():
     if args.modo == "perfil":
         print(json.dumps(perfil, ensure_ascii=False, indent=2))
     elif args.consultar:
-        resultado = ejecutar(args.modo, args.mensaje, crear_modelo(), perfil)
+        modelo = crear_modelo()
+        if args.seguimiento:
+            agente = construir_agente_con_memoria(modelo)
+            config = {"configurable": {"session_id": "demo"}}
+            resultado = [
+                {"mensaje": mensaje, **resumir_agente(agente.invoke({"entrada": mensaje}, config))}
+                for mensaje in [args.mensaje, *args.seguimiento]
+            ]
+        else:
+            resultado = ejecutar(args.modo, args.mensaje, modelo, perfil)
         print(json.dumps(resultado, ensure_ascii=False, indent=2))
     else:
         print("Agrega --consultar para realizar una llamada real a Gemini.")

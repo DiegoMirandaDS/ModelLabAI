@@ -2,13 +2,14 @@
 
 Asistente de preparación de datos y clasificación binaria, desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Python calcula estadísticas de un CSV real; Gemini las interpreta y recomienda un plan mediante chains y herramientas.
 
-## Alcance implementado — bloques 15–21
+## Alcance implementado — bloques 15–22
 
 - Carga y perfilado del dataset público **Iranian Churn**: 3.150 registros y 14 columnas.
 - Evaluación léxica de 20 respuestas reales y revisión cualitativa de 10 casos.
 - Chain de diagnóstico → preparación → estrategia de modelado.
 - Enrutamiento según la intención, fallbacks y captura general de errores.
 - Agente con herramientas de perfilado y balance, con trazas de selección verificadas.
+- Argumentos estructurados para el balance e historial de conversación en memoria por sesión.
 - Pruebas automáticas sin API y evidencias separadas de las corridas reales.
 
 Las recomendaciones no ejecutan ETL ni entrenan modelos. El dataset conserva sus valores originales; las discrepancias se documentan. [Alcance y responsabilidades](docs/intencion-proyecto.md).
@@ -40,7 +41,11 @@ Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env`. Las evidencias de esta e
 python -m src.demo --modo cadena --consultar
 python -m src.demo --modo enrutamiento --mensaje "Revisa la calidad antes del ETL" --consultar
 python -m src.demo --modo agente --mensaje "Calcula el balance de Churn en iranian_churn" --consultar
+python -m src.demo --modo agente --mensaje "Revisemos el dataset Iranian Churn" \
+  --seguimiento "¿Cuántos abandonos hay en ese dataset? Dame solo los conteos." --consultar
 ```
+
+Cada `--seguimiento` agrega un turno en la misma sesión. El historial se descarta al terminar el proceso. La continuidad y el aislamiento entre sesiones se verifican con un modelo simulado.
 
 Sin `--consultar`, la demostración no llama a Gemini. Las llamadas REST y LangChain registran consumo por separado. La tarifa didáctica histórica del cliente REST no es un precio vigente ni un cargo comprobado.
 
