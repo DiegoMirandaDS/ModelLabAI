@@ -19,6 +19,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 19 · Enrutamiento | [Rutas según intención](bloque-19-enrutamiento-condicional.md) | Preparación, modelado y aclaración |
 | 20 · Core | [Verificación y errores](bloque-20-core-verificacion-orquestacion.md) | Fallbacks, protección general y pruebas |
 | 21 · Práctica | [Agente con herramientas](bloque-21-practica-agente-herramientas.md) | Consulta de perfil, balance del objetivo y trazas |
+| 23 · Core | [Límites de autonomía del agente](bloque-23-core-limites-autonomia.md) | Riesgo, autorización del ETL y revisión de trazas |
 
 ## Evidencias e integración inicial
 

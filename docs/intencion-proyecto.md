@@ -7,9 +7,9 @@ ModelLab AI ayuda a interpretar un perfil tabular y proponer preparación de dat
 - **Python:** carga el CSV, calcula el perfil, detecta anomalías y obtiene el balance del objetivo. Conserva el archivo original.
 - **Gemini:** interpreta el perfil, justifica recomendaciones y distingue evidencia de supuestos.
 - **LangChain:** conecta diagnóstico, preparación y estrategia; enruta solicitudes y recupera fallos por paso.
-- **Agente:** selecciona entre consultar el perfil y calcular el balance; registra las herramientas utilizadas.
+- **Agente:** selecciona herramientas de perfil y balance. En modo ETL analiza cada columna y previsualiza un plan con operaciones permitidas. La CLI registra las decisiones y aplica el plan al solicitarlo explícitamente.
 
-Solo se envían estadísticas agregadas del dataset de demostración. Las herramientas aceptan un identificador registrado y no rutas arbitrarias. Las salidas generativas son recomendaciones: no ejecutan transformaciones ni acreditan modelos entrenados.
+Gemini recibe estadísticas agregadas, la solicitud y el contexto del dataset de demostración. El módulo ETL valida el plan y aplica las transformaciones en una copia local. El resultado es un conjunto de datos preparado con su informe y partición. [Límites de autonomía](bloque-23-core-limites-autonomia.md).
 
 ## Evaluación
 

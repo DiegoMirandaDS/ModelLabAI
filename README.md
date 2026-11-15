@@ -2,7 +2,7 @@
 
 Asistente de preparación de datos y clasificación binaria, desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Python calcula estadísticas de un CSV real; Gemini las interpreta y recomienda un plan mediante chains y herramientas.
 
-## Alcance implementado — bloques 15–22
+## Alcance implementado — bloques 15–23
 
 - Carga y perfilado del dataset público **Iranian Churn**: 3.150 registros y 14 columnas.
 - Evaluación léxica de 20 respuestas reales y revisión cualitativa de 10 casos.
@@ -10,9 +10,10 @@ Asistente de preparación de datos y clasificación binaria, desarrollado en la 
 - Enrutamiento según la intención, fallbacks y captura general de errores.
 - Agente con herramientas de perfilado y balance, con trazas de selección verificadas.
 - Argumentos estructurados para el balance e historial de conversación en memoria por sesión.
+- ETL reproducible por columna, con vista previa, plan validado, copia procesada e informe.
 - Pruebas automáticas sin API y evidencias separadas de las corridas reales.
 
-Las recomendaciones no ejecutan ETL ni entrenan modelos. El dataset conserva sus valores originales; las discrepancias se documentan. [Alcance y responsabilidades](docs/intencion-proyecto.md).
+El agente previsualiza las transformaciones y el comando `aplicar` crea la copia procesada. El flujo termina en la preparación de los datos. [Alcance y responsabilidades](docs/intencion-proyecto.md).
 
 ## Instalación
 
@@ -48,6 +49,17 @@ python -m src.demo --modo agente --mensaje "Revisemos el dataset Iranian Churn" 
 Cada `--seguimiento` agrega un turno en la misma sesión. El historial se descarta al terminar el proceso. La continuidad y el aislamiento entre sesiones se verifican con un modelo simulado.
 
 Sin `--consultar`, la demostración no llama a Gemini. Las llamadas REST y LangChain registran consumo por separado. La tarifa didáctica histórica del cliente REST no es un precio vigente ni un cargo comprobado.
+
+## Preparación ETL
+
+```bash
+python -m src.etl analizar --dataset iranian_churn --objetivo Churn --consultar
+python -m src.etl aplicar --plan salidas/analisis/plan_etl.json
+```
+
+`analizar` guarda el plan JSON y el informe de vista previa. Sin `--consultar`, usa reglas locales. Con Gemini se puede ajustar la solicitud mediante `--mensaje`.
+
+`aplicar` valida la huella del CSV y genera un CSV nuevo, el informe de ejecución y el registro de autorización. Usa `--salida` en cualquiera de los comandos para elegir un directorio nuevo. [Límites de autonomía y evidencia del bloque 23](docs/bloque-23-core-limites-autonomia.md).
 
 ## Pruebas y evidencias
 

@@ -22,3 +22,6 @@ __pycache__/
 
 # Instrucciones locales del repositorio
 /AGENTS.md
+
+# Artefactos locales del ETL
+/salidas/

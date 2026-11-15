@@ -22,4 +22,4 @@ Los códigos de `Tariff Plan`, `Status`, `Complains`, `Age Group` y `Charge Amou
 
 UCI sitúa los atributos en los primeros nueve meses y el abandono al finalizar doce meses. El CSV no contiene fechas individuales, por lo que no demuestra una validación cronológica. Tampoco permite verificar la identidad de cada cliente. Para una evaluación predictiva, las filas con predictores idénticos deben permanecer en la misma partición y las transformaciones se ajustan solo con entrenamiento.
 
-Gemini recibe estadísticas agregadas y contexto del dataset. El perfilado y las herramientas calculan datos; las recomendaciones generativas no ejecutan ETL ni entrenan modelos.
+Gemini recibe estadísticas agregadas y contexto del dataset. El flujo del bloque 23 previsualiza un plan por columna y la CLI genera una copia procesada cuando se aplica ese plan. [Límites de autonomía y evidencia del ETL](bloque-23-core-limites-autonomia.md).
