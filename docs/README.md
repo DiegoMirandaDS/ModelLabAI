@@ -28,6 +28,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 29 · Práctica | [Laboratorio de personalización](bloque-29-practica-personalizacion.md) | Dataset de intención, balance y validación |
 | 30 · Core | [Decisión de personalización](bloque-30-core-decision-personalizacion.md) | Matriz de estrategias, sensibilidad y alcance del corpus |
 | 31 · Práctica | [Trazabilidad y seguridad del RAG](bloque-31-practica-trazabilidad.md) | Eventos por consulta, consumo y filtrado de contexto |
+| 32 · Core | [Versionado y supervisión](bloque-32-core-gobernanza.md) | Prompts aprobados, decisiones persistentes y matriz de riesgos |
 
 ## Evidencias e integración inicial
 
