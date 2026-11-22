@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 from langchain_core.messages import AIMessage
 
-from src.rag import buscar, consultar, mensajes_y_citas
+from src.rag import buscar, consultar, interpretar_respuesta, mensajes_y_citas
 from src.rag_indice import Fragmento, abrir_coleccion, indexar
 
 
@@ -45,3 +45,15 @@ def test_consulta_acepta_solo_citas_del_contexto(indice, texto, estado):
     assert resultado["citas"] == (
         {1: {"fuente": "etl.md", "seccion": "Imputación", "id": "etl#uno:1"}} if estado == "ok" else {}
     )
+
+def test_normaliza_citas_agrupadas_con_las_dos_fuentes():
+    citas = {1: {"fuente": "etl.md"}, 2: {"fuente": "ml.md"}}
+    resultado = interpretar_respuesta("Aplicar la regla [1, 2].", citas)
+    assert resultado == {"estado": "ok", "respuesta": "Aplicar la regla [1] [2].", "citas": citas}
+
+
+def test_rechaza_cita_agrupada_con_fuente_fuera_del_contexto():
+    citas = {1: {"fuente": "etl.md"}, 2: {"fuente": "ml.md"}}
+    resultado = interpretar_respuesta("Aplicar la regla [1]. Otra afirmación [2, 9].", citas)
+    assert resultado["estado"] == "sin_evidencia"
+    assert resultado["citas"] == {}

@@ -18,6 +18,7 @@ from src.rag_trazas import filtrar_fragmentos, iniciar_traza, registrar_consumo,
 TRAZA_RAG = Path("salidas/rag/trazas.jsonl")
 
 SIN_EVIDENCIA = "El corpus no contiene evidencia suficiente para responder."
+MARCADORES_CITA = re.compile(r"\[\s*(\d+(?:\s*[,;]\s*\d+)*)\s*\]")
 
 
 
@@ -48,10 +49,17 @@ def mensajes_y_citas(pregunta, fragmentos, prompt=V1):
 
 
 def interpretar_respuesta(respuesta, citas):
-    usadas = sorted({int(cita) for cita in re.findall(r"\[(\d+)\]", respuesta)})
-    if respuesta.strip() == "INSUFICIENTE" or not usadas or any(numero not in citas for numero in usadas):
+    usadas = set()
+
+    def separar_marcadores(grupo):
+        numeros = [int(numero) for numero in re.split(r"\s*[,;]\s*", grupo[1])]
+        usadas.update(numeros)
+        return " ".join(f"[{numero}]" for numero in numeros)
+
+    normalizada = MARCADORES_CITA.sub(separar_marcadores, respuesta)
+    if not usadas or not usadas <= citas.keys():
         return {"estado": "sin_evidencia", "respuesta": SIN_EVIDENCIA, "citas": {}}
-    return {"estado": "ok", "respuesta": respuesta, "citas": {numero: citas[numero] for numero in usadas}}
+    return {"estado": "ok", "respuesta": normalizada, "citas": {numero: citas[numero] for numero in sorted(usadas)}}
 
 
 def ejecutar_consulta(pregunta, k, coleccion, embeddings, modelo, *, traza=None, prompt=V1):
