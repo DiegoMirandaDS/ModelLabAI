@@ -2,34 +2,34 @@
 
 ## 1. El problema
 
-ModelLab AI necesita justificar sus recomendaciones de ETL y evaluación tabular con documentación verificable. Por ejemplo, ante un valor fuera de dominio en Iranian Churn, debe explicar la regla aplicable, citar su fuente y distinguirla del conteo calculado sobre el CSV.
+Queremos que ModelLab AI pueda explicar por qué recomienda una decisión de ETL y mostrar de dónde sacó el criterio. Si `Charge Amount` trae un valor fuera del rango documentado, necesitamos saber cuántas filas afecta y qué fuente respalda el tratamiento propuesto.
 
 ## 2. Resultado del método de decisión
 
-| Criterio del curso | Valor | Evidencia o supuesto | Puntos aplicados |
+| Qué pregunta la rúbrica | Nuestra respuesta | Por qué | Puntos |
 |---|---|---|---|
-| La información cambia al menos una vez al mes | No acreditado | Las cinco notas se incorporaron juntas al repositorio. El historial disponible aún no demuestra cambios mensuales. | 0 |
-| Hay problemas recurrentes de formato o tono | No acreditado | Hay tres respuestas registradas del flujo con citas. La muestra de veinte respuestas del bloque 17 corresponde al flujo previo y se evaluó con otro objetivo. Falta la muestra de veinte del flujo actual para comprobar el umbral de tres incumplimientos. | 0 |
-| Hay un dataset grande y de calidad | No | Hay doce ejemplos etiquetados para el laboratorio de intención, por debajo del umbral de doscientos. Además, ese conjunto tiene una tarea distinta de la recomendación técnica con citas. | 0 |
-| Se necesita iterar en menos de un día o hay presupuesto para hasta dos entrenamientos | Sí, por tiempo de iteración | Se adopta una revisión en el día como objetivo operativo. El índice actual ya permite actualizar fragmentos afectados y probar consultas en el mismo ciclo de trabajo. | +2 RAG, +1 PEFT |
-| Se necesitan dos o más variantes del modelo | No | El alcance actual contempla un asistente y una configuración común. | 0 |
+| ¿La información cambia al menos una vez al mes? | Sí, como previsión | El corpus se va a ir ajustando con el uso. Cuando aparezca un artículo que aporte algo o una guía que se quede corta, podremos incorporar la fuente o corregir la explicación. Habrá meses tranquilos y otros con varios cambios. | RAG +3 |
+| ¿Las respuestas tienen problemas recurrentes de formato o tono? | Aún por comprobar | Aquí importa cómo responde Gemini. Por ejemplo, si omite campos de un JSON, incumple la estructura pedida o usa un tono que se aparta de lo esperado. Tenemos tres respuestas registradas del flujo con citas. La rúbrica pide revisar veinte y encontrar al menos tres incumplimientos para marcar este criterio. | 0 |
+| ¿Tenemos un dataset grande y de calidad para entrenar? | No | El laboratorio tiene doce ejemplos de clasificación de intención. Para las recomendaciones de ETL, el modelo base ya aporta conocimientos generales de ML. El corpus puede mantenerse acotado a las fuentes que ModelLab AI necesita consultar y citar. | 0 |
+| ¿Necesitamos probar cambios en menos de un día? | Sí | Si una recomendación queda corta, queremos poder editar la nota, actualizar los fragmentos afectados y volver a probar esa consulta el mismo día. | RAG +2, PEFT +1 |
+| ¿Necesitamos dos o más versiones del modelo? | No, por ahora | Un solo asistente puede cubrir ETL y las consultas iniciales de ML. Si más adelante ambos flujos requieren comportamientos claramente distintos, podemos plantear esa separación. | 0 |
 
-**Resultado base: RAG 2, PEFT 1 y fine-tuning completo 0.** El cálculo aplica cero puntos a criterios sin evidencia suficiente.
+**RAG obtiene 5 puntos, PEFT 1 y fine-tuning completo 0.** Los tres puntos por actualización del corpus se basan en cómo esperamos mantenerlo. Si las fuentes se mantienen estables, RAG sigue primero con 2 puntos. Si la revisión detecta tres o más fallos de formato o tono en veinte respuestas y se mantiene la previsión de actualización, el resultado sería RAG 5, PEFT 3 y fine-tuning completo 1.
 
-En el análisis de sensibilidad se cambió solo el criterio más incierto, el de formato o tono. Si una muestra del flujo actual acreditara tres incumplimientos en veinte respuestas, el resultado sería **PEFT 3, RAG 2 y fine-tuning completo 1**. Ese resultado señalaría un problema de consistencia que conviene comprobar como tarea específica antes de invertir en entrenamiento.
+Corregir una fuente incompleta, confusa o desactualizada encaja en la actualización del corpus. Ahí está una ventaja concreta de RAG. Podemos cambiar esa pieza y probar de nuevo la recomendación que depende de ella.
 
-[Consigna y método de Skillnest](https://learning-pro.skillnest.com/mod/page/view.php?id=20440) · [Validación anterior de respuestas](bloque-17-core-limites-metrica.md) · [Respuestas con citas](evidencias/bloque-26-citas.json) · [Laboratorio de personalización](bloque-29-practica-personalizacion.md)
+[Consigna de Skillnest](https://learning-pro.skillnest.com/mod/page/view.php?id=20440) · [Respuestas con citas](evidencias/bloque-26-citas.json) · [Laboratorio de personalización](bloque-29-practica-personalizacion.md)
 
-## 3. Técnica elegida y justificación
+## 3. Qué elegimos y por qué
 
-**RAG para las recomendaciones técnicas.** Permite recuperar el fragmento que respalda una decisión, citar su procedencia, actualizar una fuente por separado y abstenerse cuando el corpus carece de evidencia. El trabajo de datos consiste en seleccionar, documentar y etiquetar fuentes. El cómputo se concentra en embeddings, búsqueda y generación, con costo de consulta medido y actualización incremental del índice.
+**Elegimos RAG para las recomendaciones técnicas.** El modelo base aporta el contexto general de ML y nuestras notas aportan los criterios del proyecto, las fuentes y sus límites. Si corregimos la guía sobre valores fuera de dominio, basta con actualizar sus fragmentos y verificar que la respuesta usa el criterio nuevo.
 
-En el corpus inicial, la recuperación con `k=3` obtuvo 95 % de exhaustividad y 36,67 % de precisión media en diez preguntas. Con `k=5`, obtuvo 100 % y 24 %, respectivamente. `k=3` ofrece un punto de partida para estas consultas. La precisión y la exhaustividad se refieren a recuperación en esta muestra. La corrección de una recomendación y el respaldo de cada cita requieren revisión de contenido.
+Con diez preguntas sobre el corpus inicial, recuperar tres fragmentos por consulta dio 95 % de exhaustividad y 36,67 % de precisión media. Recuperar cinco subió la exhaustividad al 100 % y bajó la precisión al 24 %. Para estas preguntas, tres fragmentos son un punto de partida razonable. La revisión de las citas sigue siendo necesaria para saber si la fuente respalda lo que recomienda el asistente.
 
 [Actualización incremental](bloque-25-indice-incremental.md) · [Evaluación de recuperación](bloque-27-evaluacion-recuperacion.md) · [Latencia y costo estimado](bloque-28-core-latencia-costo.md)
 
-## 4. Requisitos para ejecutar y ampliar la estrategia
+## 4. Cómo ampliaríamos el corpus
 
-Ya existe un corpus de cinco notas indexadas para el ETL y el diagnóstico tabular. La ampliación prioritaria son guías citables sobre validación de esquemas y dominios, tratamiento de nulos y duplicados, y verificación de transformaciones. Para clasificación binaria, las notas iniciales de desbalance, métricas y gráficos pueden ampliarse con protocolos de validación y elección de umbral respaldados por fuentes primarias. Cada tema incorporado necesita preguntas de evaluación con fragmentos relevantes etiquetados y revisión de las citas. Los resultados predictivos y los gráficos de desempeño requieren predicciones evaluadas sobre datos reservados.
+Ya tenemos cinco notas indexadas. Las primeras ampliaciones que tienen sentido son guías de ETL sobre esquemas, dominios, nulos, duplicados y comprobaciones antes y después de transformar un CSV. Para ML, empezaremos con referencias concretas que ayuden a decidir qué baseline, métricas o gráficos usar ante un problema como el desbalance. Cada incorporación debería responder una pregunta del proyecto y poder verificarse con una consulta y su cita.
 
 [Corpus e índice](bloque-24-practica-indice.md) · [Preguntas de evaluación](evidencias/bloque-27-preguntas.json)
