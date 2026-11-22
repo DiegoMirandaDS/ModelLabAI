@@ -54,7 +54,7 @@ Google documenta límites por proyecto y distintas dimensiones de cuota; el cód
 
 - [Material oficial de rate limits de Gemini](https://ai.google.dev/gemini-api/docs/rate-limits).
 - [Referencia oficial de generación de contenido y configuración](https://ai.google.dev/api/generate-content).
-- Material respaldado del curso, bloque 13: «Provocamos un rate limit a propósito, para aprender a manejarlo» y checklist de cierre.
+- Material del bloque 13 sobre el ensayo de rate limit y su lista de verificación.
 
 ## Validación automática
 
