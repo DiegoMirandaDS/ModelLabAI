@@ -25,6 +25,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 26 · Práctica | [Recuperación y citas](bloque-26-practica-citas.md) | Fuentes por sección y abstención |
 | 27 · Evaluación | [Precisión y exhaustividad](bloque-27-evaluacion-recuperacion.md) | Comparación de k sobre preguntas etiquetadas |
 | 28 · Core | [Latencia y costo del RAG](bloque-28-core-latencia-costo.md) | Tiempos, tokens y costo estimado por consulta |
+| 29 · Práctica | [Laboratorio de personalización](bloque-29-practica-personalizacion.md) | Dataset de intención, balance y validación |
 
 ## Evidencias e integración inicial
 
