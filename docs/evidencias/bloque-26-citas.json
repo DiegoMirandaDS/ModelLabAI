@@ -1,0 +1,37 @@
+{
+  "modelo_generacion": "gemini-3.5-flash-lite",
+  "modelo_embedding": "gemini-embedding-001",
+  "k": 3,
+  "casos": [
+    {
+      "pregunta": "¿Qué hago con el código 10 de Charge Amount?",
+      "estado": "ok",
+      "respuesta": "ModelLab AI conserva esos casos (los valores 10 en Charge Amount frente al rango documentado de 0–9) y marca la discrepancia para revisión, ya que recortar a 9 o borrar filas introduciría una regla sin validar [1].",
+      "citas": {
+        "1": {
+          "fuente": "iranian-churn.md",
+          "seccion": "Dominio y tiempo de observación",
+          "id": "iranian-churn#dominio:1"
+        }
+      }
+    },
+    {
+      "pregunta": "¿Qué gráficos uso con Seaborn para comparar distribuciones de tamaños distintos?",
+      "estado": "ok",
+      "respuesta": "Para comparar subgrupos de tamaños distintos, se deben usar `seaborn.histplot` o ECDF, compartiendo los *bins* y normalizando por grupo [1].",
+      "citas": {
+        "1": {
+          "fuente": "graficos-diagnostico.md",
+          "seccion": "Exploración del dataset",
+          "id": "graficos-diagnostico#eda:1"
+        }
+      }
+    },
+    {
+      "pregunta": "¿Cuál fue el marcador de la final del Mundial de Fútbol 2014?",
+      "estado": "sin_evidencia",
+      "respuesta": "El corpus no contiene evidencia suficiente para responder.",
+      "citas": {}
+    }
+  ]
+}

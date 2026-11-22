@@ -61,6 +61,17 @@ python -m src.etl aplicar --plan salidas/analisis/plan_etl.json
 
 `aplicar` valida la huella del CSV y genera un CSV nuevo, el informe de ejecución y el registro de autorización. Usa `--salida` en cualquiera de los comandos para elegir un directorio nuevo. [Límites de autonomía y evidencia del bloque 23](docs/bloque-23-core-limites-autonomia.md).
 
+## Consulta del corpus técnico
+
+Con el modelo y la clave de Gemini configurados, genera el índice local y consulta sus fuentes:
+
+```bash
+python -m src.rag_indice indexar
+python -m src.rag "¿Qué hago con el código 10 de Charge Amount?"
+```
+
+El índice persistente se puede actualizar con el mismo comando de indexación. La consulta devuelve fuentes con el archivo y la sección correspondiente. [Corpus e indexación](docs/bloque-24-practica-indice.md) · [Recuperación y citación](docs/bloque-26-practica-citas.md).
+
 ## Pruebas y evidencias
 
 ```bash
