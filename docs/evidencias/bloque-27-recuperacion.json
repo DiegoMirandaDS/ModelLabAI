@@ -1,0 +1,240 @@
+{
+  "modelo_embedding": "gemini-embedding-001",
+  "fragmentos_indice": 10,
+  "preguntas": 10,
+  "segunda_corrida_identica": true,
+  "resultados": {
+    "3": {
+      "precision_media": 0.36666666666666664,
+      "exhaustividad_media": 0.95,
+      "casos": [
+        {
+          "id": "perfil",
+          "recuperados": [
+            "iranian-churn#calidad:1",
+            "iranian-churn#dominio:1",
+            "clasificacion-binaria#desbalance:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "dominio",
+          "recuperados": [
+            "iranian-churn#dominio:1",
+            "operacion-etl#controles:1",
+            "clasificacion-binaria#metricas:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "duplicados",
+          "recuperados": [
+            "preparacion-etl#fuga:1",
+            "clasificacion-binaria#desbalance:1",
+            "operacion-etl#controles:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "imputacion",
+          "recuperados": [
+            "preparacion-etl#transformaciones:1",
+            "clasificacion-binaria#desbalance:1",
+            "clasificacion-binaria#metricas:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 0.5
+        },
+        {
+          "id": "autorizar",
+          "recuperados": [
+            "operacion-etl#autorizacion:1",
+            "operacion-etl#controles:1",
+            "preparacion-etl#transformaciones:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "controles",
+          "recuperados": [
+            "operacion-etl#controles:1",
+            "operacion-etl#autorizacion:1",
+            "preparacion-etl#fuga:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "desbalance",
+          "recuperados": [
+            "clasificacion-binaria#desbalance:1",
+            "clasificacion-binaria#metricas:1",
+            "graficos-diagnostico#evaluacion:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "umbral",
+          "recuperados": [
+            "clasificacion-binaria#metricas:1",
+            "clasificacion-binaria#desbalance:1",
+            "graficos-diagnostico#evaluacion:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "graficos-eda",
+          "recuperados": [
+            "graficos-diagnostico#eda:1",
+            "graficos-diagnostico#evaluacion:1",
+            "clasificacion-binaria#desbalance:1"
+          ],
+          "precision": 0.3333333333333333,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "graficos-modelo",
+          "recuperados": [
+            "graficos-diagnostico#evaluacion:1",
+            "clasificacion-binaria#metricas:1",
+            "clasificacion-binaria#desbalance:1"
+          ],
+          "precision": 0.6666666666666666,
+          "exhaustividad": 1.0
+        }
+      ]
+    },
+    "5": {
+      "precision_media": 0.24000000000000002,
+      "exhaustividad_media": 1.0,
+      "casos": [
+        {
+          "id": "perfil",
+          "recuperados": [
+            "iranian-churn#calidad:1",
+            "iranian-churn#dominio:1",
+            "clasificacion-binaria#desbalance:1",
+            "preparacion-etl#fuga:1",
+            "operacion-etl#controles:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "dominio",
+          "recuperados": [
+            "iranian-churn#dominio:1",
+            "operacion-etl#controles:1",
+            "clasificacion-binaria#metricas:1",
+            "graficos-diagnostico#eda:1",
+            "clasificacion-binaria#desbalance:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "duplicados",
+          "recuperados": [
+            "preparacion-etl#fuga:1",
+            "clasificacion-binaria#desbalance:1",
+            "operacion-etl#controles:1",
+            "graficos-diagnostico#evaluacion:1",
+            "clasificacion-binaria#metricas:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "imputacion",
+          "recuperados": [
+            "preparacion-etl#transformaciones:1",
+            "clasificacion-binaria#desbalance:1",
+            "clasificacion-binaria#metricas:1",
+            "preparacion-etl#fuga:1",
+            "graficos-diagnostico#evaluacion:1"
+          ],
+          "precision": 0.4,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "autorizar",
+          "recuperados": [
+            "operacion-etl#autorizacion:1",
+            "operacion-etl#controles:1",
+            "preparacion-etl#transformaciones:1",
+            "preparacion-etl#fuga:1",
+            "graficos-diagnostico#evaluacion:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "controles",
+          "recuperados": [
+            "operacion-etl#controles:1",
+            "operacion-etl#autorizacion:1",
+            "preparacion-etl#fuga:1",
+            "preparacion-etl#transformaciones:1",
+            "iranian-churn#calidad:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "desbalance",
+          "recuperados": [
+            "clasificacion-binaria#desbalance:1",
+            "clasificacion-binaria#metricas:1",
+            "graficos-diagnostico#evaluacion:1",
+            "graficos-diagnostico#eda:1",
+            "iranian-churn#dominio:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "umbral",
+          "recuperados": [
+            "clasificacion-binaria#metricas:1",
+            "clasificacion-binaria#desbalance:1",
+            "graficos-diagnostico#evaluacion:1",
+            "iranian-churn#dominio:1",
+            "graficos-diagnostico#eda:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "graficos-eda",
+          "recuperados": [
+            "graficos-diagnostico#eda:1",
+            "graficos-diagnostico#evaluacion:1",
+            "clasificacion-binaria#desbalance:1",
+            "clasificacion-binaria#metricas:1",
+            "preparacion-etl#transformaciones:1"
+          ],
+          "precision": 0.2,
+          "exhaustividad": 1.0
+        },
+        {
+          "id": "graficos-modelo",
+          "recuperados": [
+            "graficos-diagnostico#evaluacion:1",
+            "clasificacion-binaria#metricas:1",
+            "clasificacion-binaria#desbalance:1",
+            "graficos-diagnostico#eda:1",
+            "operacion-etl#controles:1"
+          ],
+          "precision": 0.4,
+          "exhaustividad": 1.0
+        }
+      ]
+    }
+  }
+}

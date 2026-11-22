@@ -1,0 +1,74 @@
+[
+  {
+    "id": "perfil",
+    "pregunta": "¿Cuántos registros, predictores y valores nulos tiene el CSV de Iranian Churn?",
+    "relevantes": [
+      "iranian-churn#calidad:1"
+    ]
+  },
+  {
+    "id": "dominio",
+    "pregunta": "¿Qué conviene hacer con el código 10 de Charge Amount y cuál es el rango documentado?",
+    "relevantes": [
+      "iranian-churn#dominio:1"
+    ]
+  },
+  {
+    "id": "duplicados",
+    "pregunta": "Si dos filas tienen predictores idénticos y etiquetas diferentes, ¿cómo las reparto entre entrenamiento y prueba?",
+    "relevantes": [
+      "preparacion-etl#fuga:1"
+    ]
+  },
+  {
+    "id": "imputacion",
+    "pregunta": "¿Cuándo calculo la mediana para imputar faltantes y cómo la uso en validación?",
+    "relevantes": [
+      "preparacion-etl#transformaciones:1",
+      "preparacion-etl#fuga:1"
+    ]
+  },
+  {
+    "id": "autorizar",
+    "pregunta": "¿Qué comando autoriza aplicar un plan ETL y cómo se protege el archivo original?",
+    "relevantes": [
+      "operacion-etl#autorizacion:1"
+    ]
+  },
+  {
+    "id": "controles",
+    "pregunta": "¿Cómo comprobamos que la copia procesada mantiene las filas y que repetir el plan produce el mismo contenido?",
+    "relevantes": [
+      "operacion-etl#controles:1"
+    ]
+  },
+  {
+    "id": "desbalance",
+    "pregunta": "¿Qué baseline y alternativas debo probar con una clase positiva muy poco frecuente?",
+    "relevantes": [
+      "clasificacion-binaria#desbalance:1"
+    ]
+  },
+  {
+    "id": "umbral",
+    "pregunta": "¿Cómo elegir un umbral y qué métricas reportar si importa detectar abandonos sin demasiadas falsas alarmas?",
+    "relevantes": [
+      "clasificacion-binaria#metricas:1"
+    ]
+  },
+  {
+    "id": "graficos-eda",
+    "pregunta": "¿Qué gráfico de Seaborn usarías para comparar distribuciones de subgrupos de tamaños distintos?",
+    "relevantes": [
+      "graficos-diagnostico#eda:1"
+    ]
+  },
+  {
+    "id": "graficos-modelo",
+    "pregunta": "¿Cómo visualizarías la matriz de confusión y la curva precisión-recall de un clasificador evaluado?",
+    "relevantes": [
+      "graficos-diagnostico#evaluacion:1",
+      "clasificacion-binaria#metricas:1"
+    ]
+  }
+]
