@@ -26,7 +26,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 27 · Evaluación | [Precisión y exhaustividad](bloque-27-evaluacion-recuperacion.md) | Comparación de k sobre preguntas etiquetadas |
 | 28 · Core | [Latencia y costo del RAG](bloque-28-core-latencia-costo.md) | Tiempos, tokens y costo estimado por consulta |
 | 29 · Práctica | [Laboratorio de personalización](bloque-29-practica-personalizacion.md) | Dataset de intención, balance y validación |
-| 30 · Core | [Decisión de personalización](decision_personalizacion.md) | Matriz de estrategias, sensibilidad y alcance del corpus |
+| 30 · Core | [Decisión de personalización](bloque-30-core-decision-personalizacion.md) | Matriz de estrategias, sensibilidad y alcance del corpus |
 
 ## Evidencias e integración inicial
 

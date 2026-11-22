@@ -16,5 +16,6 @@ Los archivos conservan sus nombres originales para mantener las referencias de l
 | [bloques-15-21-pytest.txt](bloques-15-21-pytest.txt) | Verificación al completar el 21 | Suite completa de 77 pruebas |
 | [bloque-20-core-verificacion-pytest.txt](bloque-20-core-verificacion-pytest.txt) | 20 · Core, revisión del checklist | Suite de 86 pruebas, incluidas entradas vacías y ambiguas |
 | [bloque-23-trazas-etl.jsonl](bloque-23-trazas-etl.jsonl) | 23 · Core | Llamadas reales del agente y autorización del plan |
+| [bloque-30-formato-tono.json](bloque-30-formato-tono.json) | 30 · Core | Veinte respuestas del RAG, revisión de formato y tono y disponibilidad de modelos |
 
 La [captura HTTP 200](../gemini_api_200.png) y los [diagramas de arquitectura](../decision-arquitectura.md) forman parte de la integración inicial de octubre de 2026. La fuente, la licencia y la huella del CSV están en [data](../../data/README.md).

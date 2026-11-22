@@ -36,13 +36,13 @@ El CSV de demostración está incluido con [atribución, licencia y huella](data
 cp .env.example .env
 ```
 
-Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env`. Las evidencias de esta entrega usan `gemini-3.5-flash-lite`. Su disponibilidad y cuota dependen de la cuenta. La clave queda fuera de Git.
+Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env`. La [revisión del bloque 30](docs/bloque-30-core-decision-personalizacion.md) se ejecutó con `gemini-3.6-flash`. Su disponibilidad y cuota dependen de la cuenta. La clave queda fuera de Git.
 
 ```bash
 python -m src.demo --modo cadena --consultar
 python -m src.demo --modo enrutamiento --mensaje "Revisa la calidad antes del ETL" --consultar
 python -m src.demo --modo agente --mensaje "Calcula el balance de Churn en iranian_churn" --consultar
-python -m src.demo --modo agente --mensaje "Revisemos el dataset Iranian Churn" \
+python -m src.demo --modo agente --mensaje "Quiero revisar el dataset Iranian Churn" \
   --seguimiento "¿Cuántos abandonos hay en ese dataset? Dame solo los conteos." --consultar
 ```
 
