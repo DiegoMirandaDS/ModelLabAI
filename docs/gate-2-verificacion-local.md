@@ -8,6 +8,7 @@ Desde un clon nuevo con Python 3.12, se instala el entorno y se configura `.env`
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip check
 python -m src.rag_indice indexar
 python -m src.rag_indice contar
 python -m src.rag "¿Por qué se conserva el valor 10 de Charge Amount?" \
@@ -15,7 +16,7 @@ python -m src.rag "¿Por qué se conserva el valor 10 de Charge Amount?" \
 python -m pytest tests/test_gate2.py -q
 ```
 
-La verificación del cambio de prompt requiere una decisión explícita mediante los comandos del [bloque 32](bloque-32-core-gobernanza.md).
+El [bloque 32](bloque-32-core-gobernanza.md) documenta los comandos y la evidencia de la aprobación y el rechazo del cambio de prompt.
 
 ## Criterios obligatorios
 
@@ -26,7 +27,19 @@ La verificación del cambio de prompt requiere una decisión explícita mediante
 | Privacidad de los logs del RAG | La consulta real incluyó un dato ficticio. Ni la traza operativa ni la medición guardaron el dato, la pregunta completa o la respuesta. Ambas compartieron el mismo `trace_id`. La prueba controlada también verificó el descarte de un fragmento sospechoso antes de la generación. |
 | Supervisión humana ejecutable | Una propuesta se detuvo y se rechazó. Una segunda propuesta se detuvo y se aprobó desde otro proceso. La consulta real usó el prompt aprobado en el entorno aislado, como confirma la huella registrada al inicio. |
 
-La suite del clon pasó **118 pruebas**, incluidas las cuatro verificaciones de `tests/test_gate2.py`. Las pruebas automáticas simulan las llamadas al proveedor y utilizan Chroma persistente y LangGraph reales. La verificación registrada del flujo completo sí utilizó Gemini.
+La suite del clon pasó **120 pruebas**, incluidas las cuatro verificaciones de `tests/test_gate2.py` y dos casos de citas agrupadas. Las pruebas automáticas simulan las llamadas al proveedor y utilizan Chroma persistente y LangGraph reales. La verificación registrada del flujo completo sí utilizó Gemini.
+
+## Cobertura de la consigna
+
+| Requisito | Implementación y evidencia |
+|---|---|
+| Corpus propio, índice persistido y actualización incremental | [Indexación](bloque-24-practica-indice.md) y [sincronización del corpus](bloque-25-indice-incremental.md). |
+| Fuentes citadas y precisión y exhaustividad de recuperación | [Recuperación y citas](bloque-26-practica-citas.md) y [evaluación con diez preguntas](bloque-27-evaluacion-recuperacion.md). |
+| Latencia y costo de consultas reales | [Mediciones por etapa y por consulta](bloque-28-core-latencia-costo.md). |
+| Decisión entre RAG, fine-tuning y PEFT | [Evaluación del caso de ModelLab AI](bloque-30-core-decision-personalizacion.md). |
+| Trazabilidad, consumo y filtro del contexto | [Registro de eventos y filtrado previo a la generación](bloque-31-practica-trazabilidad.md). |
+| Versiones, aprobación humana y matriz de riesgos | [Gobernanza del RAG y seis riesgos evaluados](bloque-32-core-gobernanza.md). |
+| Instalación y uso de extremo a extremo | [README del repositorio](../README.md) y [resultados del ensayo](evidencias/gate-2-verificacion-local.json). |
 
 ## Autoevaluación de la rúbrica
 

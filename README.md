@@ -2,7 +2,11 @@
 
 Asistente de preparación de datos y clasificación binaria, desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Python calcula estadísticas de un CSV real; Gemini las interpreta y recomienda un plan mediante chains y herramientas.
 
-## Alcance implementado — bloques 15–23
+## Gate 2 · Integración y orquestación
+
+El servicio incluye un corpus técnico indexado, recuperación con citas, medición de latencia y consumo, trazabilidad por consulta y activación supervisada de versiones del prompt. El [ensayo del Gate 2](docs/gate-2-verificacion-local.md) reúne los resultados del clon limpio y la evidencia de los cuatro criterios obligatorios.
+
+## Preparación y orquestación
 
 - Carga y perfilado del dataset público **Iranian Churn**: 3.150 registros y 14 columnas.
 - Evaluación léxica de 20 respuestas reales y revisión cualitativa de 10 casos.
@@ -25,6 +29,7 @@ cd ModelLabAI
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip check
 python -m src.demo --modo perfil
 ```
 
@@ -63,7 +68,7 @@ python -m src.etl aplicar --plan salidas/analisis/plan_etl.json
 
 ## Consulta del corpus técnico
 
-Con el modelo y la clave de Gemini configurados, genera el índice local y consulta sus fuentes:
+La indexación y la consulta usan el modelo y la clave configurados en `.env`.
 
 ```bash
 python -m src.rag_indice indexar
