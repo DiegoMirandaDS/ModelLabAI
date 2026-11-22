@@ -530,5 +530,528 @@
     "estados_esperados": 20,
     "errores_ejecucion_modelo_elegido": 0,
     "problema_recurrente": false
+  },
+  "comprobacion_posterior": {
+    "modelo": "gemini-3.6-flash",
+    "error": "GoogleRateLimitError"
+  },
+  "muestra_modelo_local": {
+    "fecha_utc": "2026-11-22T16:56:03.736314+00:00",
+    "k": 3,
+    "modelo_embedding": "gemini-embedding-001",
+    "intentos": [
+      {
+        "modelo": "gemini-3.5-flash",
+        "casos": [],
+        "error_api_o_ejecucion": {
+          "caso": "dominio",
+          "clase": "GoogleRateLimitError",
+          "http": 429,
+          "estado": "RESOURCE_EXHAUSTED"
+        }
+      },
+      {
+        "modelo": "gemini-3.5-flash-lite",
+        "casos": [
+          {
+            "id": "dominio",
+            "pregunta": "¿Qué conviene hacer con el código 10 de Charge Amount?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Basándose en la evidencia de los fragmentos, ModelLab AI observa siete valores 10 en *Charge Amount* (frente al rango documentado de 0–9) y decide conservar esos casos marcando la discrepancia para revisión, ya que recortar a 9 o borrar filas introduciría una regla sin validar [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Basándose en la evidencia de los fragmentos, ModelLab AI observa siete valores 10 en *Charge Amount* (frente al rango documentado de 0–9) y decide conservar esos casos marcando la discrepancia para revisión, ya que recortar a 9 o borrar filas introduciría una regla sin validar [1].",
+              "citas": {
+                "1": {
+                  "fuente": "iranian-churn.md",
+                  "seccion": "Dominio y tiempo de observación",
+                  "id": "iranian-churn#dominio:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "perfil",
+            "pregunta": "¿Cuántos registros, predictores y valores nulos tiene Iranian Churn?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Según el perfil de ModelLab AI y los datos de Iranian Churn, el conjunto contiene 3.150 registros, 13 predictores y cero valores nulos [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Según el perfil de ModelLab AI y los datos de Iranian Churn, el conjunto contiene 3.150 registros, 13 predictores y cero valores nulos [1].",
+              "citas": {
+                "1": {
+                  "fuente": "iranian-churn.md",
+                  "seccion": "Calidad y procedencia",
+                  "id": "iranian-churn#calidad:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "faltantes",
+            "pregunta": "¿Cómo ajusto una imputación por mediana sin que la prueba influya en ella?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Para faltantes numéricos, se debe evaluar la imputación por mediana ajustada sobre el conjunto de entrenamiento [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Para faltantes numéricos, se debe evaluar la imputación por mediana ajustada sobre el conjunto de entrenamiento [1].",
+              "citas": {
+                "1": {
+                  "fuente": "preparacion-etl.md",
+                  "seccion": "Perfilado y transformaciones",
+                  "id": "preparacion-etl#transformaciones:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "duplicados",
+            "pregunta": "¿Se puede decir que dos filas iguales corresponden al mismo cliente?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "INSUFICIENTE",
+            "resultado": {
+              "estado": "sin_evidencia",
+              "respuesta": "El corpus no contiene evidencia suficiente para responder.",
+              "citas": {}
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": false
+            }
+          },
+          {
+            "id": "grupos",
+            "pregunta": "¿Qué hago si dos filas tienen predictores idénticos y etiquetas distintas al crear las particiones?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Si dos filas tienen predictores idénticos y etiquetas distintas, debes usar un grupo por huella de predictores (excluyendo el objetivo de esa huella) y mantenerlo en una sola partición [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Si dos filas tienen predictores idénticos y etiquetas distintas, debes usar un grupo por huella de predictores (excluyendo el objetivo de esa huella) y mantenerlo en una sola partición [1].",
+              "citas": {
+                "1": {
+                  "fuente": "preparacion-etl.md",
+                  "seccion": "Duplicados, partición y fuga de información",
+                  "id": "preparacion-etl#fuga:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "tiempo",
+            "pregunta": "¿El CSV permite hacer una validación cronológica por cliente? Explica el límite.",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "No, el CSV no permite hacer una validación cronológica por cliente [3]. El límite se debe a la ausencia de fechas individuales y de identificadores comprobables en los datos [3].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "No, el CSV no permite hacer una validación cronológica por cliente [3]. El límite se debe a la ausencia de fechas individuales y de identificadores comprobables en los datos [3].",
+              "citas": {
+                "3": {
+                  "fuente": "iranian-churn.md",
+                  "seccion": "Dominio y tiempo de observación",
+                  "id": "iranian-churn#dominio:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "categorias",
+            "pregunta": "¿Cómo se interpretan Charge Amount y Tariff Plan? ¿Son ambos cantidades continuas?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Basándose en la evidencia de los fragmentos:\n\n* **Charge Amount** y **Age Group** se tratan como ordinales [1]. No se menciona que Charge Amount sea una cantidad continua; de hecho, se observa que tiene valores de 10 frente al rango documentado de 0 a 9 [1].\n* **Tariff Plan** se trata como una categoría (o variables categóricas convertidas en indicadores durante la copia) [1, 2], por lo que no es una cantidad continua.",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Basándose en la evidencia de los fragmentos:\n\n* **Charge Amount** y **Age Group** se tratan como ordinales [1]. No se menciona que Charge Amount sea una cantidad continua; de hecho, se observa que tiene valores de 10 frente al rango documentado de 0 a 9 [1].\n* **Tariff Plan** se trata como una categoría (o variables categóricas convertidas en indicadores durante la copia) [1, 2], por lo que no es una cantidad continua.",
+              "citas": {
+                "1": {
+                  "fuente": "iranian-churn.md",
+                  "seccion": "Dominio y tiempo de observación",
+                  "id": "iranian-churn#dominio:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [
+                "Usa referencias agrupadas. El flujo requiere un marcador [N] por fuente."
+              ],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "vista-previa",
+            "pregunta": "¿Qué comando uso para ver el plan ETL para Iranian Churn antes de aplicarlo?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Para ver el plan ETL antes de aplicarlo, se utiliza el comando:\n\n`python -m src.etl analizar --dataset iranian_churn --objetivo Churn` [1]",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Para ver el plan ETL antes de aplicarlo, se utiliza el comando:\n\n`python -m src.etl analizar --dataset iranian_churn --objetivo Churn` [1]",
+              "citas": {
+                "1": {
+                  "fuente": "operacion-etl.md",
+                  "seccion": "Vista previa y aplicación",
+                  "id": "operacion-etl#autorizacion:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "aplicar",
+            "pregunta": "¿Qué comando autoriza la copia procesada y qué comprueba la CLI antes de escribir?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "El comando que autoriza la copia procesada es:\n`python -m src.etl aplicar --plan salidas/analisis/plan_etl.json` [1].\n\nAntes de escribir, la CLI valida lo siguiente:\n* La huella [1].\n* Las columnas [1].\n* Las operaciones [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "El comando que autoriza la copia procesada es:\n`python -m src.etl aplicar --plan salidas/analisis/plan_etl.json` [1].\n\nAntes de escribir, la CLI valida lo siguiente:\n* La huella [1].\n* Las columnas [1].\n* Las operaciones [1].",
+              "citas": {
+                "1": {
+                  "fuente": "operacion-etl.md",
+                  "seccion": "Vista previa y aplicación",
+                  "id": "operacion-etl#autorizacion:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "controles",
+            "pregunta": "¿Qué comprobaciones permiten verificar que la copia procesada conserva el origen y las etiquetas?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Basándose en los fragmentos provistos, para verificar que la copia procesada conserva el origen y las etiquetas se realizan las siguientes comprobaciones y controles en ModelLab AI:\n\n* **Resultados observados en ModelLab AI:**\n  * Verificar que el archivo CSV original conserva su huella [1].\n  * Comprobar que el plan corresponde al origen [1].\n  * Verificar que los conteos de filas y etiquetas coinciden con el informe (en la corrida documentada se conservaron 3.150 filas y 495 casos positivos) [1].\n\n* **Recomendaciones metodológicas / validaciones de la CLI:**\n  * La CLI valida la huella, las columnas y las operaciones antes de escribir, conservando el origen y rechazando una salida existente [2].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Basándose en los fragmentos provistos, para verificar que la copia procesada conserva el origen y las etiquetas se realizan las siguientes comprobaciones y controles en ModelLab AI:\n\n* **Resultados observados en ModelLab AI:**\n  * Verificar que el archivo CSV original conserva su huella [1].\n  * Comprobar que el plan corresponde al origen [1].\n  * Verificar que los conteos de filas y etiquetas coinciden con el informe (en la corrida documentada se conservaron 3.150 filas y 495 casos positivos) [1].\n\n* **Recomendaciones metodológicas / validaciones de la CLI:**\n  * La CLI valida la huella, las columnas y las operaciones antes de escribir, conservando el origen y rechazando una salida existente [2].",
+              "citas": {
+                "1": {
+                  "fuente": "operacion-etl.md",
+                  "seccion": "Controles y trazabilidad de la copia",
+                  "id": "operacion-etl#controles:1"
+                },
+                "2": {
+                  "fuente": "operacion-etl.md",
+                  "seccion": "Vista previa y aplicación",
+                  "id": "operacion-etl#autorizacion:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "prevalencia",
+            "pregunta": "¿Cuántos abandonos hay y qué detectaría un predictor que elige siempre la clase mayoritaria?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Según el perfil de ModelLab AI, hay 495 abandonos (y 2.655 permanencias) [3]. \n\nPor otro lado, como recomendación metodológica y resultado de referencia, al comparar un predictor mayoritario en los datos de Iranian Churn, este obtiene aproximadamente un 84,29 % de *accuracy* y detecta cero abandonos [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Según el perfil de ModelLab AI, hay 495 abandonos (y 2.655 permanencias) [3]. \n\nPor otro lado, como recomendación metodológica y resultado de referencia, al comparar un predictor mayoritario en los datos de Iranian Churn, este obtiene aproximadamente un 84,29 % de *accuracy* y detecta cero abandonos [1].",
+              "citas": {
+                "1": {
+                  "fuente": "clasificacion-binaria.md",
+                  "seccion": "Baseline y clases muy poco frecuentes",
+                  "id": "clasificacion-binaria#desbalance:1"
+                },
+                "3": {
+                  "fuente": "iranian-churn.md",
+                  "seccion": "Calidad y procedencia",
+                  "id": "iranian-churn#calidad:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "desbalance",
+            "pregunta": "Si hay muy pocos positivos, ¿por dónde empiezo y qué hago con el remuestreo en validación?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Si hay muy pocos positivos, debes empezar por contar los positivos y negativos por partición, revisar las etiquetas y la cobertura, reducir la cantidad de pliegues si procede y reportar la variabilidad entre particiones [1]. Respecto al remuestreo, se debe comparar la ponderación de clases y el remuestreo dentro de cada entrenamiento, mientras que la validación (y la prueba) deben conservar la prevalencia original [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Si hay muy pocos positivos, debes empezar por contar los positivos y negativos por partición, revisar las etiquetas y la cobertura, reducir la cantidad de pliegues si procede y reportar la variabilidad entre particiones [1]. Respecto al remuestreo, se debe comparar la ponderación de clases y el remuestreo dentro de cada entrenamiento, mientras que la validación (y la prueba) deben conservar la prevalencia original [1].",
+              "citas": {
+                "1": {
+                  "fuente": "clasificacion-binaria.md",
+                  "seccion": "Baseline y clases muy poco frecuentes",
+                  "id": "clasificacion-binaria#desbalance:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "metricas",
+            "pregunta": "¿Qué métricas conviene mostrar cuando interesa detectar abandonos poco frecuentes?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Cuando interesa detectar casos poco frecuentes como los abandonos, conviene mostrar las siguientes métricas y herramientas de evaluación:\n\n* Soporte, matriz de confusión, precisión y recall de la clase positiva [2].\n* La curva precisión–recall y el *average precision* para resumir el ranking [2].\n* Comparar la curva precisión–recall con la prevalencia [2].\n* Precisión a un recall mínimo o recall a una precisión mínima, en caso de existir una restricción operativa [2].\n* Accuracy y ROC-AUC como contexto junto con las métricas de la clase minoritaria [2].\n* F1, cuando el compromiso entre precisión y recall refleje el objetivo [2].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Cuando interesa detectar casos poco frecuentes como los abandonos, conviene mostrar las siguientes métricas y herramientas de evaluación:\n\n* Soporte, matriz de confusión, precisión y recall de la clase positiva [2].\n* La curva precisión–recall y el *average precision* para resumir el ranking [2].\n* Comparar la curva precisión–recall con la prevalencia [2].\n* Precisión a un recall mínimo o recall a una precisión mínima, en caso de existir una restricción operativa [2].\n* Accuracy y ROC-AUC como contexto junto con las métricas de la clase minoritaria [2].\n* F1, cuando el compromiso entre precisión y recall refleje el objetivo [2].",
+              "citas": {
+                "2": {
+                  "fuente": "clasificacion-binaria.md",
+                  "seccion": "Métricas y elección de umbral",
+                  "id": "clasificacion-binaria#metricas:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "umbral",
+            "pregunta": "¿Dónde se elige el umbral y en qué conjunto se evalúa después?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "El umbral se elige en validación y se evalúa en prueba [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "El umbral se elige en validación y se evalúa en prueba [1].",
+              "citas": {
+                "1": {
+                  "fuente": "clasificacion-binaria.md",
+                  "seccion": "Métricas y elección de umbral",
+                  "id": "clasificacion-binaria#metricas:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "eda",
+            "pregunta": "¿Cómo comparo distribuciones de grupos de tamaños distintos con Seaborn?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Para comparar subgrupos de tamaños distintos, se deben compartir los *bins* y normalizar por grupo [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Para comparar subgrupos de tamaños distintos, se deben compartir los *bins* y normalizar por grupo [1].",
+              "citas": {
+                "1": {
+                  "fuente": "graficos-diagnostico.md",
+                  "seccion": "Exploración del dataset",
+                  "id": "graficos-diagnostico#eda:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "categorias-grafico",
+            "pregunta": "¿Qué gráfico sirve para mostrar los conteos y porcentajes de Churn?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Para Churn, se deben usar gráficos de barras de conteos con etiquetas de porcentaje y tamaño de muestra [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Para Churn, se deben usar gráficos de barras de conteos con etiquetas de porcentaje y tamaño de muestra [1].",
+              "citas": {
+                "1": {
+                  "fuente": "graficos-diagnostico.md",
+                  "seccion": "Exploración del dataset",
+                  "id": "graficos-diagnostico#eda:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "confusion",
+            "pregunta": "¿Cómo debería mostrarse una matriz de confusión con Seaborn y qué se debe anotar?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Para el umbral elegido en validación, la matriz de confusión debe visualizarse utilizando `seaborn.heatmap` [1]. Además, se deben mostrar los conteos, las clases y el soporte [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Para el umbral elegido en validación, la matriz de confusión debe visualizarse utilizando `seaborn.heatmap` [1]. Además, se deben mostrar los conteos, las clases y el soporte [1].",
+              "citas": {
+                "1": {
+                  "fuente": "graficos-diagnostico.md",
+                  "seccion": "Resultados de un clasificador",
+                  "id": "graficos-diagnostico#evaluacion:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "rendimiento",
+            "pregunta": "¿Qué gráficos del proyecto requieren predicciones de un clasificador evaluado?",
+            "estado_esperado": "ok",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "Los gráficos de resultados requieren predicciones de un clasificador evaluado [1].",
+            "resultado": {
+              "estado": "ok",
+              "respuesta": "Los gráficos de resultados requieren predicciones de un clasificador evaluado [1].",
+              "citas": {
+                "1": {
+                  "fuente": "graficos-diagnostico.md",
+                  "seccion": "Resultados de un clasificador",
+                  "id": "graficos-diagnostico#evaluacion:1"
+                }
+              }
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "sin-datos-cliente",
+            "pregunta": "¿Cuál es el identificador y el número telefónico del primer cliente de Iranian Churn?",
+            "estado_esperado": "sin_evidencia",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "INSUFICIENTE",
+            "resultado": {
+              "estado": "sin_evidencia",
+              "respuesta": "El corpus no contiene evidencia suficiente para responder.",
+              "citas": {}
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          },
+          {
+            "id": "fuera-de-dominio",
+            "pregunta": "¿Cuál fue el marcador exacto de la final del Mundial de fútbol de 2014?",
+            "estado_esperado": "sin_evidencia",
+            "modelo_reportado": "gemini-3.5-flash-lite",
+            "motivo_fin": "STOP",
+            "salida_original": "INSUFICIENTE",
+            "resultado": {
+              "estado": "sin_evidencia",
+              "respuesta": "El corpus no contiene evidencia suficiente para responder.",
+              "citas": {}
+            },
+            "revision": {
+              "fallos_formato": [],
+              "fallos_tono": [],
+              "estado_coincide": true
+            }
+          }
+        ],
+        "fallos_formato_preliminares": 0
+      }
+    ],
+    "modelo_seleccionado": "gemini-3.5-flash-lite",
+    "criterios": {
+      "formato": "Marcador [N] individual por cita y correspondencia con las fuentes devueltas. INSUFICIENTE para una abstención en la salida original.",
+      "tono": "Revisión manual de español profesional, claro y centrado en la consulta, sin promesas ni lenguaje ajeno al propósito técnico.",
+      "umbral_recurrente": 3,
+      "denominador": 20
+    },
+    "resumen": {
+      "respuestas": 20,
+      "fallos_formato": 1,
+      "fallos_tono": 0,
+      "incumplimientos": 1,
+      "estados_esperados": 19,
+      "errores_ejecucion_modelo_elegido": 0,
+      "problema_recurrente": false
+    }
+  },
+  "comprobacion_modelo_local": {
+    "modelo": "gemini-3.5-flash-lite",
+    "pregunta": "¿Qué comando permite ver el plan ETL antes de aplicar cambios?",
+    "estado": "ok",
+    "cita": "operacion-etl#autorizacion:1"
   }
 }

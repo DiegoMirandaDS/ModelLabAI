@@ -36,7 +36,7 @@ El CSV de demostración está incluido con [atribución, licencia y huella](data
 cp .env.example .env
 ```
 
-Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env`. La [revisión del bloque 30](docs/bloque-30-core-decision-personalizacion.md) se ejecutó con `gemini-3.6-flash`. Su disponibilidad y cuota dependen de la cuenta. La clave queda fuera de Git.
+Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env`. La [revisión del bloque 30](docs/bloque-30-core-decision-personalizacion.md) probó Gemini 3.6 Flash y 3.5 Flash-Lite. La segunda opción quedó como modelo local por disponibilidad de cuota. La clave queda fuera de Git.
 
 ```bash
 python -m src.demo --modo cadena --consultar
