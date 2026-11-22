@@ -27,6 +27,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 28 · Core | [Latencia y costo del RAG](bloque-28-core-latencia-costo.md) | Tiempos, tokens y costo estimado por consulta |
 | 29 · Práctica | [Laboratorio de personalización](bloque-29-practica-personalizacion.md) | Dataset de intención, balance y validación |
 | 30 · Core | [Decisión de personalización](bloque-30-core-decision-personalizacion.md) | Matriz de estrategias, sensibilidad y alcance del corpus |
+| 31 · Práctica | [Trazabilidad y seguridad del RAG](bloque-31-practica-trazabilidad.md) | Eventos por consulta, consumo y filtrado de contexto |
 
 ## Evidencias e integración inicial
 

@@ -59,9 +59,12 @@ def guardar_medicion(ruta, pregunta, k, resultado, medicion, embeddings, modelo_
         "tokens": {"generacion_reportada": medicion["tokens_generacion"], "embedding_contado": tokens_embedding},
         "costo_estimado_usd": estimar_costos(
             nombre_generacion, nombre_embedding, medicion["tokens_generacion"], tokens_embedding,
-            hubo_generacion=medicion["fragmentos_recuperados"] > 0,
+            hubo_generacion=medicion.get("fragmentos_utilizados", medicion["fragmentos_recuperados"]) > 0,
         ),
     }
+    if "trace_id" in medicion:
+        registro["trace_id"] = medicion["trace_id"]
+        registro["fragmentos_utilizados"] = medicion["fragmentos_utilizados"]
     ruta.parent.mkdir(parents=True, exist_ok=True)
     with ruta.open("a", encoding="utf-8") as archivo:
         archivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
