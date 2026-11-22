@@ -25,3 +25,6 @@ __pycache__/
 
 # Artefactos locales del ETL
 /salidas/
+
+# Índice vectorial generado
+/vectorstore/
