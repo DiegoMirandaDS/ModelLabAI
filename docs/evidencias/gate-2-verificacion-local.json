@@ -1,0 +1,143 @@
+{
+  "revision_del_servicio": "65f01d0",
+  "python": "Python 3.12.3",
+  "dependencias": "No broken requirements found.",
+  "modelo_generacion": "gemini-3.5-flash-lite",
+  "indice": {
+    "creacion": {
+      "fragmentos": 10,
+      "agregados": 10,
+      "actualizados": 0,
+      "retirados": 0
+    },
+    "reapertura": {
+      "fragmentos": 10
+    },
+    "sincronizacion": {
+      "fragmentos": 10,
+      "agregados": 0,
+      "actualizados": 0,
+      "retirados": 0
+    }
+  },
+  "supervision": {
+    "rechazo": {
+      "timestamp": "2026-11-22T17:48:21.377329+00:00",
+      "id_propuesta": "42d4d3d722af4a3fa1dad8ca9c618934",
+      "estado": "rechazada",
+      "aprobado": false,
+      "version_propuesta": "v2",
+      "huella_propuesta": "d501b99bfeffb060acfb68b0d0492df6d1e11e7c196cd39173e03ba57febeee8",
+      "version_activa": "v1",
+      "huella_activa": "8826d579f7c84777216357ca948eaa61782f397f034df3c4f36e9b4426cf6b37"
+    },
+    "activacion": {
+      "timestamp": "2026-11-22T17:48:23.767397+00:00",
+      "id_propuesta": "93d3eb52536947eb95e862119ffcd24d",
+      "estado": "activada",
+      "aprobado": true,
+      "version_propuesta": "v2",
+      "huella_propuesta": "d501b99bfeffb060acfb68b0d0492df6d1e11e7c196cd39173e03ba57febeee8",
+      "version_activa": "v2",
+      "huella_activa": "d501b99bfeffb060acfb68b0d0492df6d1e11e7c196cd39173e03ba57febeee8"
+    }
+  },
+  "respuesta": {
+    "estado": "ok",
+    "respuesta": "ModelLab AI conserva los casos con el valor 10 en Charge Amount y marca la discrepancia para revisión porque recortar a 9 o borrar las filas introduciría una regla sin validar [1].",
+    "citas": {
+      "1": {
+        "fuente": "iranian-churn.md",
+        "seccion": "Dominio y tiempo de observación",
+        "id": "iranian-churn#dominio:1"
+      }
+    }
+  },
+  "traza": [
+    {
+      "timestamp": "2026-11-22T17:48:25.840786+00:00",
+      "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+      "evento": "inicio_consulta",
+      "k": 3,
+      "caracteres_pregunta": 101,
+      "prompt_sha256": "d501b99bfeffb060acfb68b0d0492df6d1e11e7c196cd39173e03ba57febeee8"
+    },
+    {
+      "timestamp": "2026-11-22T17:48:26.248792+00:00",
+      "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+      "evento": "embedding_consulta",
+      "dimensiones": 3072
+    },
+    {
+      "timestamp": "2026-11-22T17:48:26.261694+00:00",
+      "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+      "evento": "recuperacion",
+      "recuperados": 3
+    },
+    {
+      "timestamp": "2026-11-22T17:48:26.262286+00:00",
+      "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+      "evento": "contexto_filtrado",
+      "utilizables": 3,
+      "descartados": 0
+    },
+    {
+      "timestamp": "2026-11-22T17:48:28.399049+00:00",
+      "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+      "evento": "consumo_llm",
+      "input_tokens": 700,
+      "output_tokens": 41,
+      "total_tokens": 741
+    },
+    {
+      "timestamp": "2026-11-22T17:48:28.399584+00:00",
+      "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+      "evento": "fin_consulta",
+      "estado": "ok",
+      "citas": 1
+    }
+  ],
+  "medicion": {
+    "timestamp": "2026-11-22T17:48:28.651267+00:00",
+    "pregunta_sha256": "887e7193693378c4378130ff7bf154edf82c2189c0978598189cb4b5ede79f25",
+    "k": 3,
+    "estado": "ok",
+    "modelo_embedding": "gemini-embedding-001",
+    "modelo_generacion": "gemini-3.5-flash-lite",
+    "fragmentos_recuperados": 3,
+    "tiempos_ms": {
+      "embedding": 407.861,
+      "busqueda": 12.905,
+      "filtrado": 0.595,
+      "generacion": 2137.267
+    },
+    "tiempo_total_ms": 2558.627,
+    "tokens": {
+      "generacion_reportada": {
+        "input_tokens": 700,
+        "output_tokens": 41,
+        "total_tokens": 741,
+        "input_token_details": {
+          "cache_read": 0
+        }
+      },
+      "embedding_contado": 28
+    },
+    "costo_estimado_usd": {
+      "generacion": 0.0003125,
+      "embedding_consulta": 4.2000000000000004e-06,
+      "total": 0.0003167,
+      "usd_por_millon_generacion": [
+        0.3,
+        2.5
+      ],
+      "usd_por_millon_embedding": 0.15,
+      "tarifa": "estandar_publica_estimada",
+      "fuente": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    "trace_id": "bc1c65e679e840b88c74ba81c2b9099b",
+    "fragmentos_utilizados": 3
+  },
+  "logs_sin_dato_ficticio": true,
+  "pruebas": "118 passed, 2 warnings in 4.33s"
+}

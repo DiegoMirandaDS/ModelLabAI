@@ -70,7 +70,9 @@ python -m src.rag_indice indexar
 python -m src.rag "¿Qué hago con el código 10 de Charge Amount?"
 ```
 
-El índice persistente se puede actualizar con el mismo comando de indexación. La consulta devuelve fuentes con el archivo y la sección correspondiente. [Corpus e indexación](docs/bloque-24-practica-indice.md) · [Recuperación y citación](docs/bloque-26-practica-citas.md).
+El índice persistente se puede actualizar con el mismo comando de indexación. La consulta filtra los fragmentos antes de generar y devuelve fuentes con el archivo y la sección correspondiente. Los eventos se guardan en `salidas/rag/trazas.jsonl`. La opción `--registro salidas/rag/mediciones.jsonl` guarda la medición asociada al mismo identificador.
+
+[Corpus e indexación](docs/bloque-24-practica-indice.md) · [Trazabilidad](docs/bloque-31-practica-trazabilidad.md) · [Supervisión de prompts](docs/bloque-32-core-gobernanza.md) · [Verificación local del Gate 2](docs/gate-2-verificacion-local.md).
 
 ## Pruebas y evidencias
 
