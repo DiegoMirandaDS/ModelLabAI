@@ -20,6 +20,11 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 20 · Core | [Verificación y errores](bloque-20-core-verificacion-orquestacion.md) | Fallbacks, protección general y pruebas |
 | 21 · Práctica | [Agente con herramientas](bloque-21-practica-agente-herramientas.md) | Consulta de perfil, balance del objetivo y trazas |
 | 23 · Core | [Límites de autonomía del agente](bloque-23-core-limites-autonomia.md) | Riesgo, autorización del ETL y revisión de trazas |
+| 24 · Práctica | [Corpus técnico e índice](bloque-24-practica-indice.md) | Documentos, fragmentos y persistencia |
+| 25 · Réplica guiada | [Actualización incremental](bloque-25-indice-incremental.md) | Altas, cambios y retiros de fragmentos |
+| 26 · Práctica | [Recuperación y citas](bloque-26-practica-citas.md) | Fuentes por sección y abstención |
+| 27 · Evaluación | [Precisión y exhaustividad](bloque-27-evaluacion-recuperacion.md) | Comparación de k sobre preguntas etiquetadas |
+| 28 · Core | [Latencia y costo del RAG](bloque-28-core-latencia-costo.md) | Tiempos, tokens y costo estimado por consulta |
 
 ## Evidencias e integración inicial
 

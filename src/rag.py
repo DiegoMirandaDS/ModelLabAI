@@ -4,12 +4,14 @@ import argparse
 import json
 from pathlib import Path
 import re
+from time import perf_counter
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
 
 from src.orquestacion import crear_modelo, validar_salida
 from src.rag_indice import ErrorIndice, Fragmento, INDICE, abrir_coleccion, crear_embeddings, modelo_configurado
+from src.rag_medicion import guardar_medicion
 
 SIN_EVIDENCIA = "El corpus no contiene evidencia suficiente para responder."
 REGLAS = (
@@ -54,15 +56,39 @@ def interpretar_respuesta(respuesta, citas):
     return {"estado": "ok", "respuesta": respuesta, "citas": {numero: citas[numero] for numero in usadas}}
 
 
-def consultar(pregunta, k, coleccion, embeddings, modelo):
+def ejecutar_consulta(pregunta, k, coleccion, embeddings, modelo):
     if not pregunta.strip() or k < 1:
         raise ValueError("Escribe una pregunta y usa un valor de k positivo.")
-    fragmentos = buscar(coleccion, embeddings.embed_query(pregunta), k)
-    if not fragmentos:
-        return interpretar_respuesta("INSUFICIENTE", {})
-    mensajes, citas = mensajes_y_citas(pregunta, fragmentos)
-    respuesta = StrOutputParser().invoke(validar_salida(modelo.invoke(mensajes)))
-    return interpretar_respuesta(respuesta, citas)
+    inicio = perf_counter()
+    vector = embeddings.embed_query(pregunta)
+    fin_embedding = perf_counter()
+    fragmentos = buscar(coleccion, vector, k)
+    fin_busqueda = perf_counter()
+    uso = {}
+    if fragmentos:
+        mensajes, citas = mensajes_y_citas(pregunta, fragmentos)
+        mensaje = validar_salida(modelo.invoke(mensajes))
+        uso = mensaje.usage_metadata or {}
+        resultado = interpretar_respuesta(StrOutputParser().invoke(mensaje), citas)
+    else:
+        resultado = interpretar_respuesta("INSUFICIENTE", {})
+    fin = perf_counter()
+    medicion = {
+        "tiempos_ms": {
+            "embedding": round((fin_embedding - inicio) * 1000, 3),
+            "busqueda": round((fin_busqueda - fin_embedding) * 1000, 3),
+            "generacion": round((fin - fin_busqueda) * 1000, 3) if fragmentos else 0,
+        },
+        "tiempo_total_ms": round((fin - inicio) * 1000, 3),
+        "tokens_generacion": uso,
+        "fragmentos_recuperados": len(fragmentos),
+    }
+    return resultado, medicion
+
+
+def consultar(pregunta, k, coleccion, embeddings, modelo):
+    resultado, _ = ejecutar_consulta(pregunta, k, coleccion, embeddings, modelo)
+    return resultado
 
 
 def main():
@@ -70,13 +96,18 @@ def main():
     parser.add_argument("pregunta")
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--indice", type=Path, default=INDICE)
+    parser.add_argument("--registro", type=Path, help="Agrega la medición de esta consulta a un archivo JSONL")
     args = parser.parse_args()
     if not args.pregunta.strip() or args.k < 1:
         parser.error("Escribe una pregunta y usa un valor de k positivo.")
     try:
         modelo_embedding = modelo_configurado()
         coleccion = abrir_coleccion(args.indice, modelo_embedding)
-        resultado = consultar(args.pregunta, args.k, coleccion, crear_embeddings(modelo_embedding), crear_modelo())
+        embeddings = crear_embeddings(modelo_embedding)
+        modelo = crear_modelo()
+        resultado, medicion = ejecutar_consulta(args.pregunta, args.k, coleccion, embeddings, modelo)
+        if args.registro:
+            guardar_medicion(args.registro, args.pregunta, args.k, resultado, medicion, embeddings, modelo.model)
     except ErrorIndice as error:
         parser.exit(1, f"{error}\n")
     except Exception as error:
