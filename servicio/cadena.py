@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+import logging
 import re
 import unicodedata
 from typing import Any
 
+from servicio import fundamentacion, seguridad
 from servicio.contratos import (
     verificar_empaquetado,
     verificar_fragmentos,
@@ -15,6 +17,13 @@ from servicio.contratos import (
 )
 from servicio.modelo import generar_desde_contexto
 from servicio.respaldo import SIN_INFORMACION
+
+logger = logging.getLogger("servicio")
+
+INSTRUCCION = (
+    "Eres ModelLab AI. Responde en español usando únicamente el contexto siguiente. "
+    "Si el contexto no cubre la pregunta, responde que no encuentras respaldo en el corpus."
+)
 
 RAIZ = Path(__file__).resolve().parents[1]
 DIR_CORPUS = RAIZ / "docs" / "rag"
@@ -146,12 +155,23 @@ def construir_prompt(pregunta: str, fragmentos: list[dict[str, str]]) -> str:
         else "(sin contexto relevante en el corpus)"
     )
     return (
-        "Eres ModelLab AI. Responde en español usando únicamente el contexto siguiente. "
-        "Si el contexto no cubre la pregunta, responde que no encuentras respaldo en el corpus.\n\n"
+        f"{INSTRUCCION}\n\n"
         f"Contexto:\n{contexto}\n\n"
         f"Pregunta: {pregunta.strip()}\n"
         "Respuesta:"
     )
+
+
+def sin_fragmentos_sospechosos(fragmentos: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Descarta fragmentos recuperados que contengan ordenes incrustadas."""
+    limpios: list[dict[str, str]] = []
+    for frag in fragmentos:
+        regla = seguridad.detectar_inyeccion(frag["texto"])
+        if regla:
+            logger.warning("fragmento descartado regla=%s", regla)
+        else:
+            limpios.append(frag)
+    return limpios
 
 
 def generar(
@@ -185,12 +205,45 @@ def ejecutar_cadena(
     corpus: list[dict[str, Any]] | None = None,
     modelo_fn=None,
 ) -> dict[str, Any]:
-    """Ejecuta la cadena completa verificando cada contrato intermedio."""
+    """Ejecuta la cadena completa con filtro de seguridad, contratos y fundamentacion."""
+    regla = seguridad.detectar_inyeccion(pregunta)
+    if regla:
+        logger.warning("pregunta rechazada regla=%s longitud=%d", regla, len(pregunta))
+        return {
+            "respuesta": seguridad.RECHAZO,
+            "fuentes": [],
+            "modelo_usado": "filtro_seguridad",
+            "fragmentos_usados": 0,
+        }
+
     fragmentos = verificar_fragmentos(recuperar(pregunta, k=k, corpus=corpus))
+    fragmentos = sin_fragmentos_sospechosos(fragmentos)
     prompt = verificar_prompt(construir_prompt(pregunta, fragmentos))
     texto, modelo_usado = generar_desde_contexto(
         prompt, fragmentos=fragmentos, modelo_fn=modelo_fn
     )
+    texto = verificar_texto_generado(texto)
+    texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
+
+    if not texto or "[clave omitida]" in texto or "[contenido omitido]" in texto:
+        return {
+            "respuesta": seguridad.RECHAZO,
+            "fuentes": [],
+            "modelo_usado": modelo_usado,
+            "fragmentos_usados": len(fragmentos),
+        }
+
+    problemas = fundamentacion.problemas_de_respaldo(texto, fragmentos, SIN_INFORMACION)
+    if problemas:
+        codigos = ",".join(codigo for codigo, _ in problemas)
+        logger.warning("respuesta sin respaldo codigos=%s", codigos)
+        return {
+            "respuesta": SIN_INFORMACION,
+            "fuentes": [],
+            "modelo_usado": modelo_usado,
+            "fragmentos_usados": len(fragmentos),
+        }
+
     respuesta, fuentes = empaquetar(texto, fragmentos)
     return {
         "respuesta": respuesta,
