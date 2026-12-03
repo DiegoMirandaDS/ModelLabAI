@@ -3,8 +3,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-03 17:59:55 |
-| Commit del código | 72cc809 (sin cambios) |
+| Fecha (UTC) | 2026-12-03 18:15:02 |
+| Commit del código | 9ad4895 (sin cambios) |
 | Destino probado | interfaz (http://127.0.0.1:8080) -> api (http://127.0.0.1:8000) |
 | Salud interfaz | ok |
 
@@ -19,7 +19,7 @@
 | Interfaz web (`interfaz/main.py`) | real | HTTP en puerto 8080 |
 
 Escenarios: 12 de 12 cumplidos
-Pruebas automáticas: 186 pasan, 0 fallan
+Pruebas automáticas: 211 pasan, 0 fallan
 
 | Escenario | Categoría | Resultado |
 |---|---|---|
@@ -39,7 +39,7 @@ Pruebas automáticas: 186 pasan, 0 fallan
 <!-- AUTO:FIN -->
 ## Qué se observó
 
-Los 12 escenarios end-to-end (5 categorías) pasaron a través de la interfaz (:8080) hacia la API (:8000) con resultados idénticos en dos corridas consecutivas. Las variantes con sinónimos (`nulos`/`faltantes`, `repetidas`/`duplicados`, `leakage`/`fuga`) recuperaron las secciones esperadas de `docs/rag/` y las preguntas fuera de alcance devolvieron abstención con `fuentes: []`.
+Los 12 escenarios end-to-end (5 categorías) pasaron a través de la interfaz (:8080) hacia la API (:8000) con la cadena completa de recuperación, fundamentación (`servicio/fundamentacion.py`) y filtro de seguridad (`servicio/seguridad.py`), obteniendo resultados idénticos en dos corridas consecutivas y 211 pruebas automáticas en verde. Las variantes con sinónimos (`nulos`/`faltantes`, `repetidas`/`duplicados`, `leakage`/`fuga`) recuperaron las secciones esperadas de `docs/rag/` y las preguntas fuera de alcance devolvieron abstención con `fuentes: []`.
 
 ## Qué no se probó
 
@@ -47,4 +47,4 @@ No se ejecutó la generación remota con el modelo real Gemini (`MODELO=real`), 
 
 ## Siguiente paso
 
-Incorporar la matriz de pruebas de borde, el detector de alucinaciones/fundamentación conectado a `servicio/cadena.py`, el filtro de seguridad contra inyección/fuga y la matriz de riesgos ejecutable en la Unidad 3.5 (Bloques 42–43), y revalidar esta ejecución dentro de Docker Compose al iniciar Docker Desktop.
+Validar esta misma ejecución dentro de contenedores Docker Compose (`docker compose up -d --build`) con `verificar_stack.py` una vez activo Docker Desktop, iterar mejoras funcionales sobre la interfaz y el servicio según validación de producto, y consolidar la defensa final del proyecto (Unidad 3.7).
