@@ -33,6 +33,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 33–34 · Core | [Diseño funcional y plan por hitos](bloque-34-core-diseno-funcional.md) | Ficha funcional, diagrama M3, revisión del alcance y verificadores |
 | 35–36 · Core | [Servicio FastAPI y pruebas HTTP](bloque-36-core-fastapi.md) | Perfilador genérico, API validada, errores uniformes y [registro HTTP](registro_pruebas.md) |
 | 37–38 · Core | [Contenerización, interfaz y Compose](bloque-38-core-docker-compose.md) | Interfaz web, Dockerfiles, `compose.yaml`, secretos y [verificación cruzada](verificacion_cruzada.md) |
+| 39–41 · Core | [Integración E2E y pruebas parciales](bloque-41-core-integracion-e2e.md) | Cadena modular, pruebas parciales, escenarios E2E, bitácora y [registro](registro_ejecucion.md) |
 
 ## Evidencias e integración inicial
 

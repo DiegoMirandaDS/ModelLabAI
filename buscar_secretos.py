@@ -25,8 +25,9 @@ EXTENSIONES_TEXTO = {
 }
 
 NOMBRE_SECRETO = re.compile(r"(?:API_KEY|SECRET|TOKEN|PASSWORD)", re.IGNORECASE)
+CLAVE_GOOGLE = re.compile(r"AIza[0-9A-Za-z\-_]{30,}")
 PATRONES_CLAVE = [
-    re.compile(r"AIza[0-9A-Za-z\-_]{30,}"),
+    CLAVE_GOOGLE,
     re.compile(r"sk-[0-9A-Za-z]{20,}"),
     re.compile(r"ghp_[0-9A-Za-z]{30,}"),
 ]

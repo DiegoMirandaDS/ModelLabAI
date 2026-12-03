@@ -12,7 +12,10 @@ import unicodedata
 from uuid import uuid4
 from typing import Any
 
+from servicio import cadena as cadena_rag
+from servicio import config
 from servicio.errores import ErrorValidacionNegocio, ServicioNoDisponibleError
+from servicio.respaldo import ModeloRespaldo, respaldo_habilitado
 from src.datos import CONTEXTO as CONTEXTO_IRANIAN, FUENTE as FUENTE_IRANIAN
 from src.perfilador_generico import perfilar_csv_bytes, perfilar_iranian_churn
 
@@ -440,69 +443,23 @@ def recomendar_plan(
 
 
 def responder_consulta(pregunta: str) -> dict[str, Any]:
-    """Responde una pregunta técnica usando el corpus docs/rag/ con citas o abstención."""
+    """Responde una pregunta técnica delegando en la cadena modular con citas o abstención."""
     inicio = time.perf_counter()
     trace_id = str(uuid4())
-    modo = modo_modelo()
-
-    if modo == "real":
-        modelo_nombre = _validar_modo_real()
-        from src.rag import responder_pregunta
-
-        resultado = responder_pregunta(pregunta)
-        fuentes = [
-            f"{f.get('archivo', '')}#{f.get('seccion', '')}".strip("#")
-            for f in resultado.get("fuentes", [])
-        ]
-        _registrar_traza(
-            operacion="consultas",
-            trace_id=trace_id,
-            modelo=modelo_nombre,
-            entrada_len=len(pregunta),
-            fuentes_count=len(fuentes),
-            inicio=inicio,
-        )
-        return {
-            "respuesta": str(resultado.get("respuesta", "")),
-            "fuentes": fuentes,
-            "trace_id": trace_id,
-            "modelo_usado": modelo_nombre,
-        }
-
-    secciones = recuperar_secciones_locales(pregunta, k=2)
-    if not secciones:
-        _registrar_traza(
-            operacion="consultas",
-            trace_id=trace_id,
-            modelo="simulado",
-            entrada_len=len(pregunta),
-            fuentes_count=0,
-            inicio=inicio,
-            estado="abstencion",
-        )
-        return {
-            "respuesta": (
-                "No encuentro respaldo en el corpus técnico de ModelLab AI para responder esa pregunta."
-            ),
-            "fuentes": [],
-            "trace_id": trace_id,
-            "modelo_usado": "simulado",
-        }
-
-    fuentes = [s["referencia"] for s in secciones]
-    fragmentos = [f"[{idx}] {s['texto']}" for idx, s in enumerate(secciones, start=1)]
-    respuesta = " ".join(fragmentos)
+    resultado = cadena_rag.ejecutar_cadena(pregunta, k=2)
+    estado = "ok" if resultado["fuentes"] else "abstencion"
     _registrar_traza(
         operacion="consultas",
         trace_id=trace_id,
-        modelo="simulado",
+        modelo=resultado["modelo_usado"],
         entrada_len=len(pregunta),
-        fuentes_count=len(fuentes),
+        fuentes_count=len(resultado["fuentes"]),
         inicio=inicio,
+        estado=estado,
     )
     return {
-        "respuesta": respuesta,
-        "fuentes": fuentes,
+        "respuesta": resultado["respuesta"],
+        "fuentes": resultado["fuentes"],
         "trace_id": trace_id,
-        "modelo_usado": "simulado",
+        "modelo_usado": resultado["modelo_usado"],
     }
