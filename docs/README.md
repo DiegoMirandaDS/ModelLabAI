@@ -31,6 +31,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 32 · Core | [Versionado y supervisión](bloque-32-core-gobernanza.md) | Prompts aprobados, decisiones persistentes y matriz de riesgos |
 | S1 · Gate 2 | [Verificación local](gate-2-verificacion-local.md) | Clon limpio, criterios obligatorios y autoevaluación |
 | 33–34 · Core | [Diseño funcional y plan por hitos](bloque-34-core-diseno-funcional.md) | Ficha funcional, diagrama M3, revisión del alcance y verificadores |
+| 35–36 · Core | [Servicio FastAPI y pruebas HTTP](bloque-36-core-fastapi.md) | Perfilador genérico, API validada, errores uniformes y [registro HTTP](registro_pruebas.md) |
 
 ## Evidencias e integración inicial
 
