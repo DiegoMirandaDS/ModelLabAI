@@ -132,6 +132,19 @@ RIESGOS = [
         "estado": "verificada",
         "residual": {"probabilidad": 1, "impacto": 4},
     },
+    {
+        "id": "R-09",
+        "riesgo": "La recuperación léxica del modo simulado no reconoce paráfrasis amplias ni consultas en inglés",
+        "probabilidad": 3,
+        "impacto": 2,
+        "mitigacion": "Tabla de sinónimos técnicos en servicio/cadena.py y abstención segura con fuentes vacías",
+        "evidencia": ["pruebas:tests/parciales/test_recuperar.py"],
+        "estado": "parcial",
+        "residual": {"probabilidad": 2, "impacto": 2},
+        "limites": ["T-05"],
+        "nota": "En modo simulado, vocabulario fuera de la tabla de sinónimos o en otro idioma devuelve abstención (LIM-01)",
+        "supervision": "Ampliar sinónimos según consultas reales o activar MODELO=real con embeddings",
+    },
 ]
 
 

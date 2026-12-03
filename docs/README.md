@@ -35,6 +35,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 37–38 · Core | [Contenerización, interfaz y Compose](bloque-38-core-docker-compose.md) | Interfaz web, Dockerfiles, `compose.yaml`, secretos y [verificación cruzada](verificacion_cruzada.md) |
 | 39–41 · Core | [Integración E2E y pruebas parciales](bloque-41-core-integracion-e2e.md) | Cadena modular, pruebas parciales, escenarios E2E, bitácora y [registro](registro_ejecucion.md) |
 | 42–43 · Core | [QA, fundamentación y seguridad](bloque-43-core-qa-seguridad.md) | [Matriz de pruebas](matriz_pruebas.md), [alucinaciones](registro_alucinaciones.md), mitigaciones y [riesgos](matriz_riesgos.md) |
+| 44–45 · Core | [Documentación técnica y transferencia](bloque-45-core-documentacion-transferencia.md) | [Referencia API](api.md), [decisiones](decisiones.md), [limitaciones](limitaciones.md), [diario de fricción](diario_de_friccion.md) y prueba en frío |
 
 ## Evidencias e integración inicial
 

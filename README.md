@@ -1,26 +1,51 @@
 # ModelLab AI
 
-Asistente de preparación de datos y modelado tabular desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Combina perfilado determinista en Python con un servicio FastAPI, una interfaz web para cargar archivos CSV (o el dataset público **Iranian Churn**) y recomendaciones de ETL y estrategia de modelado respaldadas por el corpus técnico en `docs/rag/`.
+Asistente de preparación de datos y modelado tabular desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Combina perfilado determinista en Python con un servicio FastAPI (`servicio/`), una interfaz web (`interfaz/`) para cargar archivos CSV o el dataset público **Iranian Churn**, y recomendaciones de ETL y estrategia de modelado respaldadas por el corpus técnico en `docs/rag/`.
+
+Operaciones principales de la API (referencia generada en [`docs/api.md`](docs/api.md) y OpenAPI en `http://127.0.0.1:8000/docs`):
+
+- `GET /salud`: estado del servicio, entorno, modo (`simulado`/`real`) y presencia de clave sin exponer secretos.
+- `GET /datasets/{dataset_id}`: ficha de un dataset público del catálogo (`iranian_churn`).
+- `POST /datasets/perfilar`: perfilado determinista de un CSV cargado o de un dataset del catálogo.
+- `POST /recomendar`: plan de ETL por columna y estrategia de modelado con fuentes citadas y `trace_id`.
+- `POST /consultas`: consulta al corpus técnico `docs/rag/` con citas, seguridad en capas y abstención honesta.
 
 ## Requisitos
 
-- Docker con Docker Compose (`docker compose version`) y el motor de Docker en ejecución.
+- Docker con Docker Compose (`docker compose version`) y motor de Docker activo.
 - Puertos `8000` (API) y `8080` (interfaz web) libres en el equipo.
-- Para desarrollo local, pruebas y scripts de verificación: Python 3.12 (verificado en WSL2 / Ubuntu) con las dependencias de `requirements-dev.txt`.
+- Para desarrollo local, pruebas y verificadores sin Docker: Python 3.12 (la misma versión fijada en `Dockerfile`) y las dependencias de `requirements-dev.txt`.
+
+## Instalación
+
+Solo es necesaria para desarrollo local, pruebas automáticas o arranque sin Docker. Desde la raíz del repositorio:
+
+```bash
+git clone https://github.com/DiegoMirandaDS/ModelLabAI.git
+cd ModelLabAI
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pip check
+```
+
+En Windows PowerShell, la activación del entorno es `.venv\Scripts\Activate.ps1`.
 
 ## Configuración
 
-1. Copia el archivo de ejemplo:
+1. Copia la plantilla de variables:
    ```bash
    cp .env.example .env
    ```
-2. Ajusta las variables en `.env` si necesitas modo real con Gemini. El archivo `.env` está excluido en `.gitignore` y no se versiona.
+2. Completa `.env` solo si necesitas modo real con Gemini. El archivo `.env` está excluido en `.gitignore` y nunca se versiona.
 
-- `GEMINI_API_KEY` (secreto): clave de la API de Gemini. Puede quedar vacía: el servicio arranca en modo simulado y `GET /salud` informa `"clave_modelo": "sin clave"`.
-- `MODELO` (configuración): `simulado` (por defecto, no requiere clave externa) o `real` (usa Gemini y devuelve HTTP `503` si falta `GEMINI_API_KEY`).
-- `ENTORNO` (configuración): `desarrollo` o `produccion` (por defecto, `desarrollo`).
-- `GEMINI_MODEL` (configuración): modelo de generación para modo real y scripts CLI (por defecto, `gemini-3.5-flash-lite`).
-- `GEMINI_EMBEDDING_MODEL` (configuración): modelo de embeddings para indexación RAG en CLI (por defecto, `gemini-embedding-001`).
+- `GEMINI_API_KEY` (secreto): clave de la API de Gemini. Vacía por defecto: el servicio arranca igual en modo simulado y `GET /salud` informa `"clave_modelo": "sin clave"`.
+- `MODELO` (configuración): `simulado` (por defecto, sin clave) o `real` (usa Gemini; responde HTTP `503` si falta la clave y `PERMITIR_RESPALDO=0`).
+- `PERMITIR_RESPALDO` (configuración): `0` (por defecto) o `1` para habilitar explícitamente `ModeloRespaldo` en modo real sin clave ([`docs/respaldos.md`](docs/respaldos.md)).
+- `ENTORNO` (configuración): `desarrollo` (por defecto) o `produccion`.
+- `GEMINI_MODEL` (configuración): modelo de generación para modo real y scripts CLI (`gemini-3.5-flash-lite`).
+- `GEMINI_EMBEDDING_MODEL` (configuración): modelo de embeddings para indexación RAG en CLI (`gemini-embedding-001`).
+- `API_TRAZAS_PATH` (configuración): ruta del registro operativo JSONL de la API (`salidas/api/trazas_api.jsonl`), solo con metadatos sin PII.
 
 ## Cómo arrancar
 
@@ -30,24 +55,20 @@ Asistente de preparación de datos y modelado tabular desarrollado en la Especia
 docker compose up -d --build
 ```
 
-Cuando ambos contenedores queden saludables, los servicios responden en:
+Direcciones publicadas:
 
-- API FastAPI y documentación OpenAPI: `http://127.0.0.1:8000/docs`
-- Interfaz web (carga de CSV, perfilado, ETL/modelado y consultas RAG): `http://127.0.0.1:8080`
+- API FastAPI y Swagger UI: `http://127.0.0.1:8000/docs`
+- Interfaz web (subida de CSV, perfilado, ETL/modelado y consultas RAG): `http://127.0.0.1:8080`
 
-### En local sin Docker (entorno virtual)
+### En local sin Docker
+
+Terminal 1 (API):
 
 ```bash
-git clone https://github.com/DiegoMirandaDS/ModelLabAI.git
-cd ModelLabAI
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-python -m pip check
 uvicorn servicio.main:app --host 127.0.0.1 --port 8000
 ```
 
-En una segunda terminal (con `.venv` activo), para levantar también la interfaz web local apuntando a la API:
+Terminal 2 (interfaz web):
 
 ```bash
 API_URL=http://127.0.0.1:8000 uvicorn interfaz.main:app --host 127.0.0.1 --port 8080
@@ -55,20 +76,11 @@ API_URL=http://127.0.0.1:8000 uvicorn interfaz.main:app --host 127.0.0.1 --port 
 
 ## Cómo comprobar que funciona
 
-1. **Estado de contenedores:** `docker compose ps` debe mostrar `api` e `interfaz` en estado `healthy`.
-2. **Flujo web:** abre `http://127.0.0.1:8080`, sube un `.csv` (o pulsa **Cargar Iranian Churn**), revisa la tabla de perfilado determinista y pulsa **Generar recomendación ETL y modelado**. También puedes enviar *"¿Por qué se conserva el valor 10 de Charge Amount?"* en el panel de consulta RAG y verificar la cita de `docs/rag/iranian-churn.md`.
-3. **Verificadores automáticos (desde la raíz del repositorio):**
+1. **Salud de contenedores:** `docker compose ps` muestra `api` e `interfaz` en estado `healthy`, y `GET http://127.0.0.1:8000/salud` responde `"estado": "ok"`.
+2. **Flujo web:** abre `http://127.0.0.1:8080`, carga un `.csv` o pulsa **Cargar Iranian Churn**, revisa el perfil determinista y pulsa **Generar recomendación ETL y modelado**. En el panel RAG, pregunta *"¿Por qué se conserva el valor 10 de Charge Amount?"* y comprueba la cita de `docs/rag/iranian-churn.md`.
+3. **Verificación en frío y en contenedores:**
    ```bash
-   python verificar_ficha_completa.py
-   python verificar_servicio.py
-   python verificar_dockerfile.py
-   python verificar_dockerfile.py interfaz/Dockerfile
-   python buscar_secretos.py
-   python verificar_entrega.py
-   python -m pytest -q
-   ```
-4. **Verificación completa en contenedores (con Docker en ejecución):**
-   ```bash
+   python probar_en_frio.py
    python verificar_stack.py
    ```
 
@@ -78,33 +90,74 @@ API_URL=http://127.0.0.1:8000 uvicorn interfaz.main:app --host 127.0.0.1 --port 
 docker compose down
 ```
 
-Elimina los contenedores y la red del proyecto conservando las imágenes construidas localmente.
+Detiene y elimina los contenedores y la red del proyecto sin borrar las imágenes construidas.
+
+## Pruebas
+
+La suite automática corre sin red ni claves externas:
+
+```bash
+python -m pytest -q
+```
+
+Verificadores ejecutables por unidad (desde la raíz):
+
+```bash
+python verificar_ficha_completa.py
+python verificar_servicio.py
+python verificar_dockerfile.py
+python verificar_dockerfile.py interfaz/Dockerfile
+python buscar_secretos.py
+python verificar_entrega.py
+python verificar_parciales.py
+python verificar_matriz.py
+python verificar_mitigaciones.py
+python verificar_riesgos.py
+python verificar_readme.py
+python generar_api_md.py --comprobar
+python verificar_transferencia.py
+python verificar_decisiones.py
+```
+
+## Decisiones técnicas
+
+Detalle completo con alternativas descartadas y costos en [`docs/decisiones.md`](docs/decisiones.md):
+
+- **D-01:** Perfilado estadístico determinista en Python antes de invocar la capa generativa.
+- **D-02:** Recuperación léxica local con sinónimos técnicos sobre `docs/rag/` en modo simulado.
+- **D-03:** Modo `MODELO=simulado` por defecto y rechazo explícito HTTP `503` en `MODELO=real` sin clave.
+- **D-04:** Contratos explícitos en cada frontera y formato uniforme de errores HTTP sin eco de entrada.
+- **D-05:** Defensa en capas contra inyección, fuga de datos y alucinaciones (`servicio/seguridad.py` + `servicio/fundamentacion.py`).
+- **D-06:** Dos contenedores independientes (`api` e `interfaz`) y referencia viva de endpoints en `docs/api.md`.
+
+## Limitaciones conocidas
+
+Inventario completo trazado a sus riesgos y decisiones en [`docs/limitaciones.md`](docs/limitaciones.md):
+
+- **LIM-01 (`R-09`):** En modo simulado, consultas en inglés o paráfrasis fuera de la tabla de sinónimos devuelven abstención segura.
+- **LIM-02 (`R-01`):** El filtro léxico de entrada no detecta órdenes ofuscadas con guiones (`i-g-n-o-r-a`), acotadas en salida.
+- **LIM-03 (`R-06`):** El detector mecánico de fundamentación no detecta afirmaciones agregadas sin cifras ni documentos inventados.
+- **LIM-04 (`R-06`):** El detector mecánico no compara cifras escritas en letras en lugar de dígitos.
+
+## Estructura del repositorio
+
+- `servicio/`: servicio FastAPI (esquemas, errores, configuración, cadena modular, seguridad, fundamentación y lógica).
+- `interfaz/`: aplicación web y su contenedor independiente (`interfaz/Dockerfile`, `interfaz/requirements.txt`).
+- `src/`: módulos del Gate 2 (perfilado CLI, perfilador genérico CSV, chains, agente, ETL y RAG en Chroma).
+- `tests/`: pruebas de regresión de Gate 2, pruebas HTTP de API e interfaz y pruebas parciales aisladas en `tests/parciales/`.
+- `docs/`: ficha funcional, diagramas, referencia viva `docs/api.md`, matrices de prueba/riesgo, decisiones, limitaciones y evidencias.
+- `Dockerfile`, `.dockerignore` y `compose.yaml`: empaquetado y orquestación de ambos contenedores.
 
 ## Problemas frecuentes
 
-- **`Bind for 0.0.0.0:8000 failed: port is already allocated` (o puerto `8080`):** otro proceso o contenedor usa el puerto. Detén el servicio previo (`docker compose down` o `Ctrl+C` en Uvicorn) o cambia el puerto publicado a la izquierda en `compose.yaml`.
-- **`failed to connect to the docker API`:** el demonio de Docker está apagado (en Windows, abre Docker Desktop y habilita la integración WSL2 si ejecutas desde Ubuntu).
-- **`/salud` informa `"clave_modelo": "sin clave"`:** es el comportamiento esperado sin `GEMINI_API_KEY` en `.env`. En `MODELO=simulado` toda la app funciona sin clave; si activas `MODELO=real` sin clave, `/consultas` y `/recomendar` devuelven HTTP `503`.
-- **La interfaz devuelve HTTP `502` (`api_no_disponible`):** la interfaz no alcanza `API_URL`. Revisa `docker compose logs api` y confirma que `API_URL` apunta a `http://api:8000` en `compose.yaml` (nunca `localhost` dentro de contenedores).
+- **Puerto `8000` o `8080` ocupado (`port is already allocated`):** detén el servicio previo (`docker compose down` o `Ctrl+C` en Uvicorn) o ajusta el puerto publicado en `compose.yaml`.
+- **`failed to connect to the docker API`:** inicia Docker Desktop y habilita la integración WSL2 con Ubuntu si ejecutas desde WSL.
+- **`/salud` indica `"clave_modelo": "sin clave"`:** es normal sin `GEMINI_API_KEY` en `.env`. En `MODELO=simulado` todo opera sin clave; en `MODELO=real` sin clave la API devuelve HTTP `503`.
+- **La interfaz devuelve HTTP `502` (`api_no_disponible`):** verifica `docker compose logs api` y que `API_URL` apunte a `http://api:8000` en `compose.yaml`.
 
-## Verificación cruzada y entregas del Módulo 3
+## Documentación e historial académico
 
-- [Diseño funcional y plan por hitos (Bloques 33–34)](docs/bloque-34-core-diseno-funcional.md) · [Ficha funcional](docs/ficha_diseno_funcional.md)
-- [Servicio FastAPI y pruebas HTTP (Bloques 35–36)](docs/bloque-36-core-fastapi.md) · [Registro de pruebas](docs/registro_pruebas.md)
-- [Contenerización, interfaz y Compose (Bloques 37–38)](docs/bloque-38-core-docker-compose.md) · [Verificación cruzada](docs/verificacion_cruzada.md)
-
-## Antecedentes del Gate 2 y comandos CLI
-
-Los módulos del Gate 2 (perfilado CLI, chains LangChain, agente con herramientas, ETL en dos pasos `analizar`/`aplicar`, RAG indexado en Chroma y gobernanza de prompts) se mantienen intactos y cubiertos por la suite automática. El [ensayo del Gate 2](docs/gate-2-verificacion-local.md) y el [alcance inicial](docs/intencion-proyecto.md) detallan ese recorrido.
-
-```bash
-python -m src.demo --modo perfil
-python -m src.etl analizar --dataset iranian_churn --objetivo Churn
-python -m src.rag_indice indexar
-python -m src.rag "¿Qué hago con el código 10 de Charge Amount?"
-```
-
-El CSV de demostración está incluido con [atribución, licencia y huella](data/README.md). El [índice de documentación](docs/README.md) y el [índice de evidencias](docs/evidencias/README.md) organizan todas las entregas anteriores.
+El [índice de documentación](docs/README.md) y el [índice de evidencias](docs/evidencias/README.md) enlazan las entregas del Gate 2 y del Módulo 3 (Bloques 33–45). El CSV de demostración cuenta con [atribución, licencia y huella](data/README.md).
 
 ## Autor
 
