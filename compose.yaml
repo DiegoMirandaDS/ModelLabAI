@@ -1,0 +1,25 @@
+name: modellab-ai
+
+services:
+  api:
+    build: .
+    image: modellab-ai/api:0.3
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MODELO: ${MODELO:-simulado}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+    ports:
+      - "8000:8000"
+
+  interfaz:
+    build: ./interfaz
+    image: modellab-ai/interfaz:0.3
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy

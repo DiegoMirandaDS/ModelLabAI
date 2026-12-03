@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Path, UploadFile
 
-from servicio import logica
+from servicio import config, logica
 from servicio.errores import registrar
 from servicio.esquemas import (
     Consulta,
@@ -44,7 +44,9 @@ NO_DISPONIBLE = {"model": ErrorRespuesta, "description": "Modelo real sin clave 
 def salud() -> EstadoSalud:
     return EstadoSalud(
         estado="ok",
-        modelo=logica.modo_modelo(),
+        entorno=config.entorno(),
+        modelo=config.modo_modelo(),
+        clave_modelo="configurado" if config.modelo_configurado() else "sin clave",
         datasets_disponibles=logica.listar_datasets(),
     )
 

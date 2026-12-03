@@ -1,109 +1,110 @@
 # ModelLab AI
 
-Asistente de preparación de datos y clasificación binaria, desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Python calcula estadísticas de un CSV real; Gemini las interpreta y recomienda un plan mediante chains y herramientas.
+Asistente de preparación de datos y modelado tabular desarrollado en la Especialización en Desarrollo con IA Generativa de Skillnest. Combina perfilado determinista en Python con un servicio FastAPI, una interfaz web para cargar archivos CSV (o el dataset público **Iranian Churn**) y recomendaciones de ETL y estrategia de modelado respaldadas por el corpus técnico en `docs/rag/`.
 
-## Gate 2 · Integración y orquestación
+## Requisitos
 
-El servicio incluye un corpus técnico indexado, recuperación con citas, medición de latencia y consumo, trazabilidad por consulta y activación supervisada de versiones del prompt. El [ensayo del Gate 2](docs/gate-2-verificacion-local.md) reúne los resultados del clon limpio y la evidencia de los cuatro criterios obligatorios.
+- Docker con Docker Compose (`docker compose version`) y el motor de Docker en ejecución.
+- Puertos `8000` (API) y `8080` (interfaz web) libres en el equipo.
+- Para desarrollo local, pruebas y scripts de verificación: Python 3.12 (verificado en WSL2 / Ubuntu) con las dependencias de `requirements-dev.txt`.
 
-## Preparación y orquestación
+## Configuración
 
-- Carga y perfilado del dataset público **Iranian Churn**: 3.150 registros y 14 columnas.
-- Evaluación léxica de 20 respuestas reales y revisión cualitativa de 10 casos.
-- Chain de diagnóstico → preparación → estrategia de modelado.
-- Enrutamiento según la intención, fallbacks y captura general de errores.
-- Agente con herramientas de perfilado y balance, con trazas de selección verificadas.
-- Argumentos estructurados para el balance e historial de conversación en memoria por sesión.
-- ETL reproducible por columna, con vista previa, plan validado, copia procesada e informe.
-- Pruebas automáticas sin API y evidencias separadas de las corridas reales.
+1. Copia el archivo de ejemplo:
+   ```bash
+   cp .env.example .env
+   ```
+2. Ajusta las variables en `.env` si necesitas modo real con Gemini. El archivo `.env` está excluido en `.gitignore` y no se versiona.
 
-El agente previsualiza las transformaciones y el comando `aplicar` crea la copia procesada. El flujo termina en la preparación de los datos. [Alcance y responsabilidades](docs/intencion-proyecto.md).
+- `GEMINI_API_KEY` (secreto): clave de la API de Gemini. Puede quedar vacía: el servicio arranca en modo simulado y `GET /salud` informa `"clave_modelo": "sin clave"`.
+- `MODELO` (configuración): `simulado` (por defecto, no requiere clave externa) o `real` (usa Gemini y devuelve HTTP `503` si falta `GEMINI_API_KEY`).
+- `ENTORNO` (configuración): `desarrollo` o `produccion` (por defecto, `desarrollo`).
+- `GEMINI_MODEL` (configuración): modelo de generación para modo real y scripts CLI (por defecto, `gemini-3.5-flash-lite`).
+- `GEMINI_EMBEDDING_MODEL` (configuración): modelo de embeddings para indexación RAG en CLI (por defecto, `gemini-embedding-001`).
 
-## Instalación
+## Cómo arrancar
 
-Entorno verificado: Python 3.12 en WSL2 / Ubuntu.
+### Con Docker Compose (pila completa)
+
+```bash
+docker compose up -d --build
+```
+
+Cuando ambos contenedores queden saludables, los servicios responden en:
+
+- API FastAPI y documentación OpenAPI: `http://127.0.0.1:8000/docs`
+- Interfaz web (carga de CSV, perfilado, ETL/modelado y consultas RAG): `http://127.0.0.1:8080`
+
+### En local sin Docker (entorno virtual)
 
 ```bash
 git clone https://github.com/DiegoMirandaDS/ModelLabAI.git
 cd ModelLabAI
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
+uvicorn servicio.main:app --host 127.0.0.1 --port 8000
+```
+
+En una segunda terminal (con `.venv` activo), para levantar también la interfaz web local apuntando a la API:
+
+```bash
+API_URL=http://127.0.0.1:8000 uvicorn interfaz.main:app --host 127.0.0.1 --port 8080
+```
+
+## Cómo comprobar que funciona
+
+1. **Estado de contenedores:** `docker compose ps` debe mostrar `api` e `interfaz` en estado `healthy`.
+2. **Flujo web:** abre `http://127.0.0.1:8080`, sube un `.csv` (o pulsa **Cargar Iranian Churn**), revisa la tabla de perfilado determinista y pulsa **Generar recomendación ETL y modelado**. También puedes enviar *"¿Por qué se conserva el valor 10 de Charge Amount?"* en el panel de consulta RAG y verificar la cita de `docs/rag/iranian-churn.md`.
+3. **Verificadores automáticos (desde la raíz del repositorio):**
+   ```bash
+   python verificar_ficha_completa.py
+   python verificar_servicio.py
+   python verificar_dockerfile.py
+   python verificar_dockerfile.py interfaz/Dockerfile
+   python buscar_secretos.py
+   python verificar_entrega.py
+   python -m pytest -q
+   ```
+4. **Verificación completa en contenedores (con Docker en ejecución):**
+   ```bash
+   python verificar_stack.py
+   ```
+
+## Cómo detener
+
+```bash
+docker compose down
+```
+
+Elimina los contenedores y la red del proyecto conservando las imágenes construidas localmente.
+
+## Problemas frecuentes
+
+- **`Bind for 0.0.0.0:8000 failed: port is already allocated` (o puerto `8080`):** otro proceso o contenedor usa el puerto. Detén el servicio previo (`docker compose down` o `Ctrl+C` en Uvicorn) o cambia el puerto publicado a la izquierda en `compose.yaml`.
+- **`failed to connect to the docker API`:** el demonio de Docker está apagado (en Windows, abre Docker Desktop y habilita la integración WSL2 si ejecutas desde Ubuntu).
+- **`/salud` informa `"clave_modelo": "sin clave"`:** es el comportamiento esperado sin `GEMINI_API_KEY` en `.env`. En `MODELO=simulado` toda la app funciona sin clave; si activas `MODELO=real` sin clave, `/consultas` y `/recomendar` devuelven HTTP `503`.
+- **La interfaz devuelve HTTP `502` (`api_no_disponible`):** la interfaz no alcanza `API_URL`. Revisa `docker compose logs api` y confirma que `API_URL` apunta a `http://api:8000` en `compose.yaml` (nunca `localhost` dentro de contenedores).
+
+## Verificación cruzada y entregas del Módulo 3
+
+- [Diseño funcional y plan por hitos (Bloques 33–34)](docs/bloque-34-core-diseno-funcional.md) · [Ficha funcional](docs/ficha_diseno_funcional.md)
+- [Servicio FastAPI y pruebas HTTP (Bloques 35–36)](docs/bloque-36-core-fastapi.md) · [Registro de pruebas](docs/registro_pruebas.md)
+- [Contenerización, interfaz y Compose (Bloques 37–38)](docs/bloque-38-core-docker-compose.md) · [Verificación cruzada](docs/verificacion_cruzada.md)
+
+## Antecedentes del Gate 2 y comandos CLI
+
+Los módulos del Gate 2 (perfilado CLI, chains LangChain, agente con herramientas, ETL en dos pasos `analizar`/`aplicar`, RAG indexado en Chroma y gobernanza de prompts) se mantienen intactos y cubiertos por la suite automática. El [ensayo del Gate 2](docs/gate-2-verificacion-local.md) y el [alcance inicial](docs/intencion-proyecto.md) detallan ese recorrido.
+
+```bash
 python -m src.demo --modo perfil
-```
-
-El CSV de demostración está incluido con [atribución, licencia y huella](data/README.md). `python -m src.datos --descargar` permite recuperarlo de UCI si no está presente y genera el perfil en `docs/evidencias/`.
-
-## Consultas a Gemini
-
-```bash
-cp .env.example .env
-```
-
-Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env`. La [revisión del bloque 30](docs/bloque-30-core-decision-personalizacion.md) probó Gemini 3.6 Flash y 3.5 Flash-Lite. La segunda opción quedó como modelo local por disponibilidad de cuota. La clave queda fuera de Git.
-
-```bash
-python -m src.demo --modo cadena --consultar
-python -m src.demo --modo enrutamiento --mensaje "Revisa la calidad antes del ETL" --consultar
-python -m src.demo --modo agente --mensaje "Calcula el balance de Churn en iranian_churn" --consultar
-python -m src.demo --modo agente --mensaje "Quiero revisar el dataset Iranian Churn" \
-  --seguimiento "¿Cuántos abandonos hay en ese dataset? Dame solo los conteos." --consultar
-```
-
-Cada `--seguimiento` agrega un turno en la misma sesión. El historial se descarta al terminar el proceso. La continuidad y el aislamiento entre sesiones se verifican con un modelo simulado.
-
-Sin `--consultar`, la demostración no llama a Gemini. Las llamadas REST y LangChain registran consumo por separado. La tarifa didáctica histórica del cliente REST no es un precio vigente ni un cargo comprobado.
-
-## Preparación ETL
-
-```bash
-python -m src.etl analizar --dataset iranian_churn --objetivo Churn --consultar
-python -m src.etl aplicar --plan salidas/analisis/plan_etl.json
-```
-
-`analizar` guarda el plan JSON y el informe de vista previa. Sin `--consultar`, usa reglas locales. Con Gemini se puede ajustar la solicitud mediante `--mensaje`.
-
-`aplicar` valida la huella del CSV y genera un CSV nuevo, el informe de ejecución y el registro de autorización. Usa `--salida` en cualquiera de los comandos para elegir un directorio nuevo. [Límites de autonomía y evidencia del bloque 23](docs/bloque-23-core-limites-autonomia.md).
-
-## Consulta del corpus técnico
-
-La indexación y la consulta usan el modelo y la clave configurados en `.env`.
-
-```bash
+python -m src.etl analizar --dataset iranian_churn --objetivo Churn
 python -m src.rag_indice indexar
 python -m src.rag "¿Qué hago con el código 10 de Charge Amount?"
 ```
 
-El índice persistente se puede actualizar con el mismo comando de indexación. La consulta filtra los fragmentos antes de generar y devuelve fuentes con el archivo y la sección correspondiente. Los eventos se guardan en `salidas/rag/trazas.jsonl`. La opción `--registro salidas/rag/mediciones.jsonl` guarda la medición asociada al mismo identificador.
-
-[Corpus e indexación](docs/bloque-24-practica-indice.md) · [Trazabilidad](docs/bloque-31-practica-trazabilidad.md) · [Supervisión de prompts](docs/bloque-32-core-gobernanza.md) · [Verificación local del Gate 2](docs/gate-2-verificacion-local.md).
-
-## Pruebas y evidencias
-
-```bash
-python -m pytest -v
-```
-
-La suite usa datos locales y modelos simulados: no consume tokens. Comprueba el cliente previo, el CSV original y variantes controladas, las métricas, las dependencias entre pasos, todas las rutas y los fallos simulados.
-
-Para reproducir las verificaciones reales —consumen cuota—:
-
-```bash
-python -m src.evaluacion --ejecutar
-python -m src.demo --evidencias --consultar
-```
-
-Los comandos conservan resultados ya completados para el mismo modelo y entrada. La revisión cualitativa es un registro de la muestra evaluada; no se reemplaza con una puntuación automática.
-
-## Documentación
-
-El [índice de documentación](docs/README.md) organiza el material por tema, bloque y tipo de actividad. Incluye las entregas anteriores y un [índice de evidencias](docs/evidencias/README.md).
-
-- [Iranian Churn: datos reales de prueba](docs/datos-prueba-iranian-churn.md).
-- [Revisión y límites de las métricas — core 17](docs/bloque-17-core-limites-metrica.md).
-- [Verificación de la orquestación — core 20](docs/bloque-20-core-verificacion-orquestacion.md).
-- [Agente con herramientas — práctica 21](docs/bloque-21-practica-agente-herramientas.md).
+El CSV de demostración está incluido con [atribución, licencia y huella](data/README.md). El [índice de documentación](docs/README.md) y el [índice de evidencias](docs/evidencias/README.md) organizan todas las entregas anteriores.
 
 ## Autor
 

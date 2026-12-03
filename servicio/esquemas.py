@@ -23,8 +23,12 @@ class ErrorRespuesta(BaseModel):
 
 class EstadoSalud(BaseModel):
     estado: Literal["ok"] = Field(description="Estado operativo del servicio HTTP.")
+    entorno: str = Field(description="Nombre del entorno de ejecución (por ejemplo, desarrollo o produccion).")
     modelo: Literal["simulado", "real"] = Field(
         description="Modo activo del motor de recomendaciones y consultas."
+    )
+    clave_modelo: Literal["configurado", "sin clave"] = Field(
+        description="Indica si GEMINI_API_KEY está presente en el entorno sin revelar su valor."
     )
     datasets_disponibles: list[str] = Field(
         description="Identificadores de datasets públicos precargados disponibles."
