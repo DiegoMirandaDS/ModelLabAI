@@ -30,6 +30,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 31 · Práctica | [Trazabilidad y seguridad del RAG](bloque-31-practica-trazabilidad.md) | Eventos por consulta, consumo y filtrado de contexto |
 | 32 · Core | [Versionado y supervisión](bloque-32-core-gobernanza.md) | Prompts aprobados, decisiones persistentes y matriz de riesgos |
 | S1 · Gate 2 | [Verificación local](gate-2-verificacion-local.md) | Clon limpio, criterios obligatorios y autoevaluación |
+| 33–34 · Core | [Diseño funcional y plan por hitos](bloque-34-core-diseno-funcional.md) | Ficha funcional, diagrama M3, revisión del alcance y verificadores |
 
 ## Evidencias e integración inicial
 
