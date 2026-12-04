@@ -8,6 +8,8 @@ Operaciones principales de la API (referencia generada en [`docs/api.md`](docs/a
 - `GET /datasets/{dataset_id}`: ficha de un dataset público del catálogo (`iranian_churn`).
 - `POST /datasets/perfilar`: perfilado determinista de un CSV cargado o de un dataset del catálogo.
 - `POST /recomendar`: plan de ETL por columna y estrategia de modelado con fuentes citadas y `trace_id`.
+- `POST /etl/previsualizar`: vista previa sin escritura del impacto de aplicar un plan ETL sobre el dataset.
+- `POST /etl/ejecutar`: aplicación aprobada explícitamente del plan ETL devolviendo copia procesada en CSV sin alterar el origen.
 - `POST /consultas`: consulta al corpus técnico `docs/rag/` con citas, seguridad en capas y abstención honesta.
 
 ## Requisitos

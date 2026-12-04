@@ -19,6 +19,8 @@ MAX_BYTES_CSV = 5 * 1024 * 1024  # 5 MiB
 MAX_COLUMNAS = 200
 NOMBRES_OBJETIVO_COMUNES = (
     "churn",
+    "churned",
+    "abandono",
     "target",
     "label",
     "clase",
@@ -28,8 +30,34 @@ NOMBRES_OBJETIVO_COMUNES = (
     "fraud",
     "fraude",
     "outcome",
+    "nivel_riesgo",
+    "precio_usd",
+    "precio",
+    "price",
     "status",
 )
+PREFIJOS_BANDERA = ("tiene_", "has_", "is_", "es_", "auto_", "usa_", "con_")
+MARCADORES_ID = ("_id", "id_", "uuid", "folio", "codigo_cliente")
+
+
+def _serializar_muestra(tabla: pd.DataFrame, limite: int = 8) -> list[dict[str, Any]]:
+    """Convierte las primeras filas a diccionarios JSON-seguros para vista previa."""
+    filas: list[dict[str, Any]] = []
+    for registro in tabla.head(limite).to_dict(orient="records"):
+        fila: dict[str, Any] = {}
+        for col, val in registro.items():
+            if pd.isna(val):
+                fila[str(col)] = None
+            elif hasattr(val, "item"):
+                prim = val.item()
+                if isinstance(prim, float) and not math.isfinite(prim):
+                    fila[str(col)] = None
+                else:
+                    fila[str(col)] = round(prim, 4) if isinstance(prim, float) else prim
+            else:
+                fila[str(col)] = str(val) if not isinstance(val, (int, float, bool, str)) else val
+        filas.append(fila)
+    return filas
 
 
 class ErrorCSV(ValueError):
@@ -49,9 +77,11 @@ def _valor_finito(valor: Any) -> float | None:
     return round(numero, 4) if math.isfinite(numero) else None
 
 
-def _clasificar_tipo_logico(serie: pd.Series, total_filas: int) -> str:
+def _clasificar_tipo_logico(serie: pd.Series, total_filas: int, nombre: str = "") -> str:
     no_nulos = serie.dropna()
     distintos = int(no_nulos.nunique())
+    nombre_low = nombre.strip().lower()
+    es_nombre_id = nombre_low == "id" or any(m in nombre_low for m in MARCADORES_ID)
     if no_nulos.empty:
         return "vacia"
     if pd.api.types.is_bool_dtype(serie):
@@ -59,10 +89,14 @@ def _clasificar_tipo_logico(serie: pd.Series, total_filas: int) -> str:
     if pd.api.types.is_numeric_dtype(serie):
         if distintos <= 2:
             return "binaria"
+        if total_filas >= 5 and es_nombre_id and distintos / max(total_filas, 1) >= 0.9:
+            return "posible_identificador"
         if total_filas >= 20 and distintos <= 12 and pd.api.types.is_integer_dtype(serie):
             return "categorica_codificada"
         return "numerica"
-    if total_filas >= 3 and distintos == total_filas:
+    if total_filas >= 3 and (
+        distintos == total_filas or (es_nombre_id and distintos / max(total_filas, 1) >= 0.9)
+    ):
         return "posible_identificador"
     if distintos <= 20 or (total_filas > 0 and distintos / total_filas <= 0.15):
         return "categorica"
@@ -74,10 +108,16 @@ def _sugerir_objetivo(tabla: pd.DataFrame) -> str:
     for candidato in NOMBRES_OBJETIVO_COMUNES:
         if candidato in mapa_lower:
             return mapa_lower[candidato]
+    ultima = str(tabla.columns[-1])
+    if tabla[ultima].dropna().nunique() == 2:
+        return ultima
     for col in reversed(list(tabla.columns)):
+        low = str(col).lower()
+        if low.startswith(PREFIJOS_BANDERA):
+            continue
         if tabla[col].dropna().nunique() == 2:
-            return col
-    return str(tabla.columns[-1])
+            return str(col)
+    return ultima
 
 
 def _resumir_objetivo(tabla: pd.DataFrame, objetivo: str) -> dict[str, Any]:
@@ -175,7 +215,11 @@ def perfilar_tabla_generica(
         serie = tabla[nombre]
         nulos = int(serie.isna().sum())
         distintos = int(serie.dropna().nunique())
-        tipo_logico = "objetivo" if nombre == objetivo_elegido else _clasificar_tipo_logico(serie, len(tabla))
+        tipo_logico = (
+            "objetivo"
+            if nombre == objetivo_elegido
+            else _clasificar_tipo_logico(serie, len(tabla), nombre=str(nombre))
+        )
         entrada: dict[str, Any] = {
             "nombre": nombre,
             "tipo_observado": str(serie.dtype),
@@ -209,6 +253,7 @@ def perfilar_tabla_generica(
         "grupos_predictores_discordantes": grupos_discordantes,
         "objetivo": resumen_objetivo,
         "columnas": columnas,
+        "muestra_filas": _serializar_muestra(tabla),
     }
 
 
@@ -247,6 +292,7 @@ def perfilar_iranian_churn(objetivo: str | None = None) -> dict[str, Any]:
             else:
                 tlog = "numerica"
             columnas_norm.append({**col, "tipo_logico": tlog})
+        tabla_ir = cargar_csv_generico(CSV_IRANIAN.read_bytes(), nombre_archivo="iranian_churn.csv")
         return {
             "dataset_id": "iranian_churn",
             "sha256_csv": base["sha256_csv"],
@@ -264,6 +310,7 @@ def perfilar_iranian_churn(objetivo: str | None = None) -> dict[str, Any]:
                 "porcentajes": base["objetivo"]["porcentajes"],
             },
             "columnas": columnas_norm,
+            "muestra_filas": _serializar_muestra(tabla_ir),
         }
 
     contenido = CSV_IRANIAN.read_bytes()

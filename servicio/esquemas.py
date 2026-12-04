@@ -97,6 +97,39 @@ class PerfilDataset(BaseModel):
     )
     objetivo: ResumenObjetivo = Field(description="Resumen y balance de la columna objetivo.")
     columnas: list[ColumnaPerfil] = Field(description="Estadísticas deterministas por columna.")
+    muestra_filas: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Primeras filas observadas en el CSV para vista previa inmediata.",
+    )
+
+
+class PreferenciasRecomendacion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    prioridad_negocio: Literal["recall", "equilibrio_f1", "ranking_prauc", "interpretabilidad"] = Field(
+        default="ranking_prauc",
+        description="Objetivo de negocio que guía la priorización de métricas y modelos.",
+    )
+    columnas_excluidas: list[str] = Field(
+        default_factory=list,
+        description="Columnas que el usuario decide excluir manualmente como predictores.",
+    )
+    conservar_duplicados: bool = Field(
+        default=True,
+        description="Si es True, conserva duplicados exactos y recomienda partición agrupada.",
+    )
+    excluir_identificadores: bool = Field(
+        default=True,
+        description="Si es True, propone eliminar automáticamente columnas detectadas como identificadores.",
+    )
+    proteger_fuga: bool = Field(
+        default=True,
+        description="Si es True, exige ajuste de imputación y codificación únicamente sobre entrenamiento.",
+    )
+    agrupar_alta_cardinalidad: bool = Field(
+        default=True,
+        description="Si es True, propone codificación por frecuencia en categóricas con >12 valores.",
+    )
 
 
 class SolicitudRecomendacion(BaseModel):
@@ -125,6 +158,10 @@ class SolicitudRecomendacion(BaseModel):
         max_length=500,
         description="Instrucción opcional de enfoque para la recomendación.",
         examples=["Propón ETL y estrategia de clasificación priorizando recall de abandono."],
+    )
+    preferencias: PreferenciasRecomendacion | None = Field(
+        default=None,
+        description="Preferencias opcionales del usuario (prioridad de negocio, exclusiones y reglas ETL).",
     )
 
     @field_validator("mensaje")
@@ -201,3 +238,39 @@ class RespuestaConsulta(BaseModel):
     )
     trace_id: str = Field(description="Identificador único de trazabilidad registrado sin PII.")
     modelo_usado: str = Field(description="Motor utilizado (simulado o identificador de Gemini).")
+
+
+class OperacionAplicadaETL(BaseModel):
+    columna: str = Field(description="Columna evaluada en el plan ETL.")
+    operacion: str = Field(description="Operación ejecutada sobre la columna.")
+    detalle: str = Field(description="Resumen verificable del efecto aplicado.")
+    nulos_corregidos: int = Field(description="Cantidad de valores nulos resueltos o eliminados en la columna.")
+
+
+class RespuestaPrevisualizacionETL(BaseModel):
+    dataset_id: str = Field(description="Identificador del dataset procesado en memoria.")
+    objetivo: str = Field(description="Columna objetivo preservada.")
+    filas_antes: int = Field(description="Filas antes del ETL.")
+    filas_despues: int = Field(description="Filas después del ETL.")
+    columnas_antes: int = Field(description="Columnas antes del ETL.")
+    columnas_despues: int = Field(description="Columnas después del ETL.")
+    nulos_antes: int = Field(description="Total de celdas nulas antes del ETL.")
+    nulos_despues: int = Field(description="Total de celdas nulas después del ETL.")
+    duplicados_eliminados: int = Field(description="Filas duplicadas exactas eliminadas.")
+    filas_objetivo_nulo_eliminadas: int = Field(description="Filas descartadas por tener objetivo nulo.")
+    columnas_resultantes: list[str] = Field(description="Columnas del dataset resultante.")
+    operaciones_aplicadas: list[OperacionAplicadaETL] = Field(
+        description="Detalle de las transformaciones aplicadas por columna."
+    )
+    advertencias: list[str] = Field(description="Advertencias metodológicas o de calidad tras el ETL.")
+    muestra_filas: list[dict[str, Any]] = Field(description="Primeras filas del dataset transformado.")
+    sha256_resultado: str = Field(description="Huella SHA-256 del CSV transformado.")
+    archivo_original_intacto: bool = Field(description="Confirma que el archivo original no fue modificado.")
+    trace_id: str = Field(description="Identificador único de trazabilidad de la operación.")
+
+
+class RespuestaEjecucionETL(RespuestaPrevisualizacionETL):
+    csv_limpio: str = Field(description="Contenido CSV UTF-8 resultante listo para descarga.")
+    nombre_archivo_limpio: str = Field(description="Nombre sugerido para descargar el CSV procesado.")
+    script_python: str = Field(description="Script Python reproducible equivalente al plan aprobado.")
+    nombre_script: str = Field(description="Nombre sugerido para el script reproducible.")

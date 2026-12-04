@@ -13,7 +13,7 @@
 
 ## Matriz de riesgos ejecutable
 
-[`riesgos.py`](../riesgos.py) concentra **8 riesgos (`R-01` a `R-08`)** con probabilidad, impacto, mitigación, evidencia ejecutable, estado y riesgo residual, generando [`docs/matriz_riesgos.md`](matriz_riesgos.md). [`verificar_riesgos.py`](../verificar_riesgos.py) ejecuta las evidencias asociadas y comprueba las seis reglas (`6/6`).
+[`riesgos.py`](../riesgos.py) concentra **9 riesgos (`R-01` a `R-09`)** con probabilidad, impacto, mitigación, evidencia ejecutable, estado y riesgo residual, generando [`docs/matriz_riesgos.md`](matriz_riesgos.md). [`verificar_riesgos.py`](../verificar_riesgos.py) ejecuta las evidencias asociadas y comprueba las seis reglas (`6/6`).
 
 ```bash
 python ejecutar_matriz.py --escribir

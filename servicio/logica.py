@@ -16,12 +16,14 @@ from servicio import cadena as cadena_rag
 from servicio import config
 from servicio.errores import ErrorValidacionNegocio, ServicioNoDisponibleError
 from servicio.respaldo import ModeloRespaldo, respaldo_habilitado
-from src.datos import CONTEXTO as CONTEXTO_IRANIAN, FUENTE as FUENTE_IRANIAN
-from src.perfilador_generico import perfilar_csv_bytes, perfilar_iranian_churn
+from src.datos import CONTEXTO as CONTEXTO_IRANIAN, CSV as CSV_IRANIAN, FUENTE as FUENTE_IRANIAN
+from src.ejecutor_etl import aplicar_plan_etl
+from src.perfilador_generico import cargar_csv_generico, perfilar_csv_bytes, perfilar_iranian_churn
 
 RAIZ = Path(__file__).resolve().parents[1]
 DIR_CORPUS = RAIZ / "docs" / "rag"
 TRAZAS_POR_DEFECTO = RAIZ / "salidas" / "api" / "trazas_api.jsonl"
+CSV_SAAS_DEMO = RAIZ / "data" / "ejemplos" / "saas_churn_sucio.csv"
 
 STOPWORDS_ES = {
     "a", "al", "algo", "ante", "asi", "como", "con", "contra", "cual", "cuales",
@@ -44,8 +46,21 @@ CATALOGO_DATASETS: dict[str, dict[str, Any]] = {
             "Dataset público de telecomunicaciones (3.150 registros y 14 columnas) "
             "para clasificación binaria de abandono de clientes."
         ),
-    }
+    },
 }
+if CSV_SAAS_DEMO.exists():
+    CATALOGO_DATASETS["saas_churn_sucio"] = {
+        "dataset_id": "saas_churn_sucio",
+        "nombre": "SaaS Churn Sucio (Demo sintético)",
+        "fuente": "data/ejemplos/saas_churn_sucio.csv (sintético reproducible, semilla 42)",
+        "objetivo_por_defecto": "churned",
+        "filas": 448,
+        "columnas_total": 11,
+        "descripcion": (
+            "Dataset sintético de suscripciones SaaS con nulos, identificador único, "
+            "alta cardinalidad, duplicados exactos y grupos discordantes para probar ETL."
+        ),
+    }
 
 _corpus_cache: list[dict[str, Any]] | None = None
 
@@ -148,6 +163,30 @@ def obtener_dataset(dataset_id: str) -> dict[str, Any] | None:
     return CATALOGO_DATASETS.get(dataset_id)
 
 
+def _cargar_tabla_fuente(
+    contenido_csv: bytes | None = None,
+    nombre_archivo: str | None = None,
+    dataset_id: str | None = None,
+) -> tuple[Any, str]:
+    """Carga un DataFrame desde bytes CSV subidos o desde el catálogo local."""
+    if contenido_csv is not None:
+        nombre = nombre_archivo or "dataset.csv"
+        tabla = cargar_csv_generico(contenido_csv, nombre_archivo=nombre)
+        ident = nombre.rsplit(".", 1)[0].strip().lower() or "csv_usuario"
+        return tabla, ident
+    if dataset_id:
+        if dataset_id not in CATALOGO_DATASETS:
+            raise KeyError(dataset_id)
+        if dataset_id == "iranian_churn":
+            return cargar_csv_generico(CSV_IRANIAN.read_bytes(), nombre_archivo="iranian_churn.csv"), "iranian_churn"
+        if dataset_id == "saas_churn_sucio":
+            return cargar_csv_generico(CSV_SAAS_DEMO.read_bytes(), nombre_archivo="saas_churn_sucio.csv"), "saas_churn_sucio"
+    raise ErrorValidacionNegocio(
+        "archivo",
+        "Debes adjuntar un archivo .csv o indicar un dataset_id válido del catálogo.",
+    )
+
+
 def perfilar_dataset(
     contenido_csv: bytes | None = None,
     nombre_archivo: str | None = None,
@@ -164,7 +203,14 @@ def perfilar_dataset(
     if dataset_id:
         if dataset_id not in CATALOGO_DATASETS:
             raise KeyError(dataset_id)
-        return perfilar_iranian_churn(objetivo=objetivo)
+        if dataset_id == "iranian_churn":
+            return perfilar_iranian_churn(objetivo=objetivo)
+        if dataset_id == "saas_churn_sucio":
+            return perfilar_csv_bytes(
+                contenido=CSV_SAAS_DEMO.read_bytes(),
+                nombre_archivo="saas_churn_sucio.csv",
+                objetivo=objetivo,
+            )
     raise ErrorValidacionNegocio(
         "archivo",
         "Debes adjuntar un archivo .csv o indicar un dataset_id válido del catálogo.",
@@ -193,9 +239,18 @@ def recuperar_secciones_locales(consulta: str, k: int = 3) -> list[dict[str, Any
     return [sec for _, sec in candidatos[:k]]
 
 
-def _construir_plan_etl_desde_perfil(perfil: dict[str, Any]) -> list[dict[str, str]]:
+def _construir_plan_etl_desde_perfil(
+    perfil: dict[str, Any],
+    preferencias: dict[str, Any] | None = None,
+) -> list[dict[str, str]]:
     objetivo = perfil["objetivo"]["columna"]
     filas = max(int(perfil.get("filas", 0)), 1)
+    prefs = preferencias or {}
+    excluidas = set(prefs.get("columnas_excluidas") or [])
+    excluir_ids = bool(prefs.get("excluir_identificadores", False))
+    agrupar_alta_card = bool(prefs.get("agrupar_alta_cardinalidad", True))
+    proteger_fuga = bool(prefs.get("proteger_fuga", True))
+    sufijo_fuga = " ajustado exclusivamente sobre la partición de entrenamiento." if proteger_fuga else "."
     plan: list[dict[str, str]] = []
 
     for col in perfil["columnas"]:
@@ -207,6 +262,12 @@ def _construir_plan_etl_desde_perfil(perfil: dict[str, Any]) -> list[dict[str, s
 
         if nombre == objetivo:
             op, motivo = "conservar", "Columna objetivo del problema; se preservan sus etiquetas originales."
+        elif nombre in excluidas:
+            op = "eliminar"
+            motivo = (
+                "Excluida manualmente por el usuario como predictor "
+                "(prevención de fuga o irrelevancia para el problema)."
+            )
         elif fuera_dom > 0:
             op = "revisar"
             motivo = (
@@ -214,17 +275,23 @@ def _construir_plan_etl_desde_perfil(perfil: dict[str, Any]) -> list[dict[str, s
                 "se conservan para revisión sin recortar ni descartar a ciegas."
             )
         elif tipo_logico == "posible_identificador":
-            op = "revisar_identificador"
-            motivo = (
-                f"Cardinalidad única ({distintos}/{filas}); evaluar exclusión como predictor "
-                "para evitar memorización o fuga de información."
-            )
+            if excluir_ids:
+                op = "eliminar"
+                motivo = (
+                    f"Identificador de alta unicidad ({distintos}/{filas}); "
+                    "se propone excluir como predictor para evitar memorización o fuga."
+                )
+            else:
+                op = "revisar_identificador"
+                motivo = (
+                    f"Cardinalidad única ({distintos}/{filas}); evaluar exclusión como predictor "
+                    "para evitar memorización o fuga de información."
+                )
         elif nulos > 0:
             if tipo_logico in ("numerica",):
                 op = "imputar_mediana"
                 motivo = (
-                    f"Contiene {nulos} valor(es) nulos; imputar con mediana ajustada "
-                    "exclusivamente sobre la partición de entrenamiento."
+                    f"Contiene {nulos} valor(es) nulos; imputar con mediana{sufijo_fuga}"
                 )
             else:
                 op = "imputar_moda"
@@ -233,11 +300,11 @@ def _construir_plan_etl_desde_perfil(perfil: dict[str, Any]) -> list[dict[str, s
                     "imputar con la moda de entrenamiento y conservar categoría explícita para no vistas."
                 )
         elif tipo_logico in ("categorica", "categorica_codificada"):
-            if distintos <= 12:
+            if distintos <= 12 or not agrupar_alta_card:
                 op = "codificar_indicadores"
                 motivo = (
-                    f"Variable categórica con {distintos} categorías; aplicar one-hot encoding "
-                    "ajustado sobre entrenamiento con manejo de categorías no vistas."
+                    f"Variable categórica con {distintos} categorías; aplicar one-hot encoding"
+                    f"{sufijo_fuga}"
                 )
             else:
                 op = "codificar_frecuencia"
@@ -253,18 +320,29 @@ def _construir_plan_etl_desde_perfil(perfil: dict[str, Any]) -> list[dict[str, s
     return plan
 
 
-def _construir_estrategia_desde_perfil(perfil: dict[str, Any]) -> dict[str, Any]:
+def _construir_estrategia_desde_perfil(
+    perfil: dict[str, Any],
+    preferencias: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     obj = perfil["objetivo"]
     tipo_tarea = obj.get("tipo_tarea", "clasificacion_binaria")
     desbalanceado = bool(obj.get("desbalanceado", False))
     duplicados = int(perfil.get("duplicados_exactos", 0))
     discordantes = int(perfil.get("grupos_predictores_discordantes", 0))
+    prefs = preferencias or {}
+    prioridad = str(prefs.get("prioridad_negocio") or "")
+    conservar_dups = bool(prefs.get("conservar_duplicados", True))
 
     advertencias: list[str] = []
     if duplicados > 0:
-        advertencias.append(
-            f"Se observaron {duplicados} filas duplicadas exactas; no eliminarlas sin verificar identidad."
-        )
+        if conservar_dups:
+            advertencias.append(
+                f"Se observaron {duplicados} filas duplicadas exactas; no eliminarlas sin verificar identidad."
+            )
+        else:
+            advertencias.append(
+                f"El usuario eligió deduplicar {duplicados} filas exactas durante el ETL; documentar el impacto sobre la prevalencia."
+            )
     if discordantes > 0:
         advertencias.append(
             f"Hay {discordantes} grupos con predictores idénticos y etiquetas discordantes; "
@@ -289,25 +367,52 @@ def _construir_estrategia_desde_perfil(perfil: dict[str, Any]) -> dict[str, Any]
     )
 
     if tipo_tarea == "clasificacion_binaria":
-        modelos = [
-            "Baseline: predictor mayoritario + Regresión Logística con class_weight='balanced'",
-            "Árboles impulsados (LightGBM / HistGradientBoosting / XGBoost) para relaciones no lineales",
-            "Random Forest balanceado como contraste robusto ante escalas distintas",
-        ]
-        metricas = (
-            [
-                "PR-AUC (Average Precision) frente a la prevalencia",
-                "Recall y Precisión de la clase minoritaria",
-                "F1-score con umbral ajustado en validación",
-                "Matriz de confusión y ROC-AUC como contexto",
+        if prioridad == "interpretabilidad":
+            modelos = [
+                "Regresión Logística regularizada (class_weight='balanced') con coeficientes interpretables",
+                "Árbol de Decisión de profundidad acotada para reglas explicables a negocio",
+                "HistGradientBoosting / LightGBM únicamente como techo de referencia (benchmark)",
             ]
-            if desbalanceado
-            else [
-                "F1-score y ROC-AUC",
-                "Precisión, Recall y matriz de confusión",
-                "Accuracy como referencia complementaria",
+        else:
+            modelos = [
+                "Baseline: predictor mayoritario + Regresión Logística con class_weight='balanced'",
+                "Árboles impulsados (LightGBM / HistGradientBoosting / XGBoost) para relaciones no lineales",
+                "Random Forest balanceado como contraste robusto ante escalas distintas",
             ]
-        )
+
+        if prioridad == "recall":
+            metricas = [
+                "Recall de la clase positiva y ajuste de umbral de decisión sobre validación",
+                "PR-AUC (Average Precision) para controlar falsos positivos al subir recall",
+                "Matriz de confusión (FN vs FP) y Precisión operativa",
+            ]
+        elif prioridad == "equilibrio_f1":
+            metricas = [
+                "F1-score con umbral calibrado sobre validación cruzada",
+                "Precisión y Recall de la clase minoritaria en equilibrio",
+                "PR-AUC y ROC-AUC como referencia global",
+            ]
+        elif prioridad == "ranking_prauc":
+            metricas = [
+                "PR-AUC (Average Precision) frente a la prevalencia base",
+                "Calibración de probabilidades (Brier score / curva de calibración)",
+                "Recall@K / Lift en deciles superiores y ROC-AUC",
+            ]
+        else:
+            metricas = (
+                [
+                    "PR-AUC (Average Precision) frente a la prevalencia",
+                    "Recall y Precisión de la clase minoritaria",
+                    "F1-score con umbral ajustado en validación",
+                    "Matriz de confusión y ROC-AUC como contexto",
+                ]
+                if desbalanceado
+                else [
+                    "F1-score y ROC-AUC",
+                    "Precisión, Recall y matriz de confusión",
+                    "Accuracy como referencia complementaria",
+                ]
+            )
     elif tipo_tarea == "clasificacion_multiclase":
         modelos = [
             "Baseline: predictor mayoritario + Regresión Logística multinomial",
@@ -374,6 +479,7 @@ def recomendar_plan(
     objetivo: str | None = None,
     perfil: dict[str, Any] | None = None,
     mensaje: str = "Propón un plan de ETL por columna y una estrategia de modelado.",
+    preferencias: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Genera diagnóstico, plan ETL por columna y estrategia de modelado con citas."""
     inicio = time.perf_counter()
@@ -388,7 +494,7 @@ def recomendar_plan(
             )
         if dataset_id not in CATALOGO_DATASETS:
             raise KeyError(dataset_id)
-        perfil_uso = perfilar_iranian_churn(objetivo=objetivo)
+        perfil_uso = perfilar_dataset(dataset_id=dataset_id, objetivo=objetivo)
     else:
         if "columnas" not in perfil or "objetivo" not in perfil or "filas" not in perfil:
             raise ErrorValidacionNegocio(
@@ -407,8 +513,23 @@ def recomendar_plan(
         fuentes = ["preparacion-etl.md#transformaciones", "clasificacion-binaria.md#metricas"]
 
     diagnostico = _construir_diagnostico(perfil_uso)
-    plan_etl = _construir_plan_etl_desde_perfil(perfil_uso)
-    estrategia = _construir_estrategia_desde_perfil(perfil_uso)
+    if preferencias:
+        etiquetas_prioridad = {
+            "recall": "Priorizar Recall (minimizar falsos negativos)",
+            "equilibrio_f1": "Equilibrio Precision/Recall (F1)",
+            "ranking_prauc": "Ranking y probabilidades (PR-AUC)",
+            "interpretabilidad": "Máxima interpretabilidad de negocio",
+        }
+        prio = preferencias.get("prioridad_negocio")
+        if prio in etiquetas_prioridad:
+            diagnostico.append(f"Enfoque seleccionado por el usuario: {etiquetas_prioridad[prio]}.")
+        excluidas = preferencias.get("columnas_excluidas") or []
+        if excluidas:
+            diagnostico.append(
+                f"Columnas excluidas manualmente como predictores: {', '.join(excluidas)}."
+            )
+    plan_etl = _construir_plan_etl_desde_perfil(perfil_uso, preferencias=preferencias)
+    estrategia = _construir_estrategia_desde_perfil(perfil_uso, preferencias=preferencias)
     modelo_usado = "simulado"
 
     if modo == "real":
@@ -463,3 +584,99 @@ def responder_consulta(pregunta: str) -> dict[str, Any]:
         "trace_id": trace_id,
         "modelo_usado": resultado["modelo_usado"],
     }
+
+
+def _parsear_plan_etl(plan_json: str) -> dict[str, Any]:
+    try:
+        datos = json.loads(plan_json)
+    except (TypeError, ValueError):
+        raise ErrorValidacionNegocio("plan_json", "El campo 'plan_json' debe ser un JSON válido.")
+    if not isinstance(datos, dict):
+        raise ErrorValidacionNegocio("plan_json", "El campo 'plan_json' debe ser un objeto JSON.")
+    objetivo = str(datos.get("objetivo", "")).strip()
+    if not objetivo:
+        raise ErrorValidacionNegocio("objetivo", "Debes especificar la columna 'objetivo' en el plan ETL.")
+    operaciones = datos.get("operaciones")
+    if not isinstance(operaciones, list) or not operaciones:
+        raise ErrorValidacionNegocio(
+            "operaciones",
+            "Debes incluir al menos una operación por columna en 'operaciones'.",
+        )
+    return datos
+
+
+def previsualizar_etl(
+    plan_json: str,
+    contenido_csv: bytes | None = None,
+    nombre_archivo: str | None = None,
+    dataset_id: str | None = None,
+) -> dict[str, Any]:
+    """Previsualiza un plan ETL en memoria sin modificar el CSV original (RF-04)."""
+    inicio = time.perf_counter()
+    trace_id = str(uuid4())
+    plan = _parsear_plan_etl(plan_json)
+    tabla, ident = _cargar_tabla_fuente(
+        contenido_csv=contenido_csv,
+        nombre_archivo=nombre_archivo,
+        dataset_id=dataset_id,
+    )
+    resultado = aplicar_plan_etl(
+        tabla=tabla,
+        dataset_id=ident,
+        objetivo=str(plan["objetivo"]).strip(),
+        operaciones=plan["operaciones"],
+        eliminar_duplicados_exactos=bool(plan.get("eliminar_duplicados_exactos", False)),
+        eliminar_objetivo_nulo=bool(plan.get("eliminar_objetivo_nulo", True)),
+        generar_exportables=False,
+    )
+    resultado["trace_id"] = trace_id
+    _registrar_traza(
+        operacion="etl_previsualizar",
+        trace_id=trace_id,
+        modelo="determinista",
+        entrada_len=len(plan["operaciones"]),
+        fuentes_count=0,
+        inicio=inicio,
+    )
+    return resultado
+
+
+def ejecutar_etl(
+    plan_json: str,
+    contenido_csv: bytes | None = None,
+    nombre_archivo: str | None = None,
+    dataset_id: str | None = None,
+) -> dict[str, Any]:
+    """Ejecuta el plan ETL aprobado explícitamente y genera CSV limpio + script Python (RF-04)."""
+    inicio = time.perf_counter()
+    trace_id = str(uuid4())
+    plan = _parsear_plan_etl(plan_json)
+    if plan.get("aprobacion_explicita") is not True:
+        raise ErrorValidacionNegocio(
+            "aprobacion_explicita",
+            "Para generar el CSV procesado debes confirmar aprobacion_explicita=true tras revisar la vista previa.",
+        )
+    tabla, ident = _cargar_tabla_fuente(
+        contenido_csv=contenido_csv,
+        nombre_archivo=nombre_archivo,
+        dataset_id=dataset_id,
+    )
+    resultado = aplicar_plan_etl(
+        tabla=tabla,
+        dataset_id=ident,
+        objetivo=str(plan["objetivo"]).strip(),
+        operaciones=plan["operaciones"],
+        eliminar_duplicados_exactos=bool(plan.get("eliminar_duplicados_exactos", False)),
+        eliminar_objetivo_nulo=bool(plan.get("eliminar_objetivo_nulo", True)),
+        generar_exportables=True,
+    )
+    resultado["trace_id"] = trace_id
+    _registrar_traza(
+        operacion="etl_ejecutar",
+        trace_id=trace_id,
+        modelo="determinista",
+        entrada_len=len(plan["operaciones"]),
+        fuentes_count=0,
+        inicio=inicio,
+    )
+    return resultado

@@ -36,7 +36,7 @@ Una corrida con `gemini-3.5-flash-lite` consultó el perfil y entregó 14 decisi
 
 - [Traza de consulta y autorización](evidencias/bloque-23-trazas-etl.jsonl)
 - [Corridas de perfil, balance y pregunta general](evidencias/orquestacion_agente.json)
-- [Comandos para generar el plan, el informe y la copia](../README.md#preparación-etl)
+- [Módulo CLI de preparación ETL y aplicación autorizada](../src/etl.py)
 - [Atribución y huella del CSV de origen](../data/README.md)
 
 La suite cubre el flujo local completo, la conservación de la fuente, la imputación ajustada con entrenamiento, el tratamiento de códigos fuera de dominio y el rechazo de planes inválidos antes de escribir.

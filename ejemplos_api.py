@@ -65,4 +65,41 @@ EJEMPLOS = [
         "json": {"pregunta": "  "},
         "esperado": 422,
     },
+    {
+        "id": "E-08",
+        "titulo": "Previsualizar transformaciones ETL sin modificar el original (RF-04)",
+        "metodo": "POST",
+        "ruta": "/etl/previsualizar",
+        "files": {"archivo": ("clientes.csv", CSV_EJEMPLO, "text/csv")},
+        "data": {
+            "plan_json": (
+                '{"objetivo":"abandono","operaciones":['
+                '{"columna":"id_cliente","operacion":"eliminar"},'
+                '{"columna":"edad","operacion":"imputar_mediana"},'
+                '{"columna":"plan","operacion":"codificar_indicadores"},'
+                '{"columna":"abandono","operacion":"conservar"}'
+                '],"eliminar_duplicados_exactos":false,"eliminar_objetivo_nulo":true}'
+            )
+        },
+        "esperado": 200,
+    },
+    {
+        "id": "E-09",
+        "titulo": "Ejecutar ETL tras aprobación explícita y generar CSV limpio + script (RF-04)",
+        "metodo": "POST",
+        "ruta": "/etl/ejecutar",
+        "files": {"archivo": ("clientes.csv", CSV_EJEMPLO, "text/csv")},
+        "data": {
+            "plan_json": (
+                '{"objetivo":"abandono","operaciones":['
+                '{"columna":"id_cliente","operacion":"eliminar"},'
+                '{"columna":"edad","operacion":"imputar_mediana"},'
+                '{"columna":"plan","operacion":"codificar_indicadores"},'
+                '{"columna":"abandono","operacion":"conservar"}'
+                '],"eliminar_duplicados_exactos":false,"eliminar_objetivo_nulo":true,'
+                '"aprobacion_explicita":true}'
+            )
+        },
+        "esperado": 200,
+    },
 ]

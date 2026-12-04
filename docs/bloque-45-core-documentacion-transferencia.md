@@ -10,7 +10,7 @@
 
 ## Referencia viva de la API, decisiones y limitaciones (Bloque 45)
 
-- [`ejemplos_api.py`](../ejemplos_api.py) y [`generar_api_md.py`](../generar_api_md.py) generan y validan (`--comprobar`) la referencia [`docs/api.md`](api.md) ejecutando los siete ejemplos contra `servicio/main.py` y leyendo `/openapi.json`.
+- [`ejemplos_api.py`](../ejemplos_api.py) y [`generar_api_md.py`](../generar_api_md.py) generan y validan (`--comprobar`) la referencia [`docs/api.md`](api.md) ejecutando los nueve ejemplos contra `servicio/main.py` y leyendo `/openapi.json`.
 - [`transferencia.py`](../transferencia.py) y [`verificar_transferencia.py`](../verificar_transferencia.py) documentan las observaciones `T-01` a `T-05` de transferencia, derivando `T-05` en la limitación `LIM-01` y el riesgo `R-09`.
 - [`docs/decisiones.md`](decisiones.md) registra las seis decisiones de arquitectura (`D-01`–`D-06`) y [`docs/limitaciones.md`](limitaciones.md) traza las cuatro limitaciones (`LIM-01`–`LIM-04`) contra [`riesgos.py`](../riesgos.py) y `README.md`, verificadas por [`verificar_decisiones.py`](../verificar_decisiones.py) (`7/7`) y [`tests/parciales/test_decisiones.py`](../tests/parciales/test_decisiones.py).
 

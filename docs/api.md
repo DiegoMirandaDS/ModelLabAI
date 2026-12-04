@@ -9,6 +9,8 @@ Documento generado automáticamente ejecutando `ejemplos_api.py` contra `servici
 | `POST` | `/consultas` | Consultar el corpus técnico de ModelLab AI con citas |
 | `POST` | `/datasets/perfilar` | Perfilar un archivo CSV cargado o un dataset del catálogo |
 | `GET` | `/datasets/{dataset_id}` | Consultar metadatos de un dataset público del catálogo |
+| `POST` | `/etl/ejecutar` | Ejecutar plan ETL tras aprobación explícita y generar CSV limpio + script Python (RF-04) |
+| `POST` | `/etl/previsualizar` | Previsualizar transformaciones ETL sin modificar el archivo original (RF-04) |
 | `POST` | `/recomendar` | Generar diagnóstico, plan de ETL y estrategia de modelado con citas |
 | `GET` | `/salud` | Comprobar el estado operativo del servicio |
 
@@ -26,7 +28,8 @@ Documento generado automáticamente ejecutando `ejemplos_api.py` contra `servici
   "modelo": "simulado",
   "clave_modelo": "sin clave",
   "datasets_disponibles": [
-    "iranian_churn"
+    "iranian_churn",
+    "saas_churn_sucio"
   ]
 }
 ```
@@ -140,6 +143,32 @@ Documento generado automáticamente ejecutando `ejemplos_api.py` contra `servici
       "mediana": 0.5,
       "valores_fuera_de_dominio": null
     }
+  ],
+  "muestra_filas": [
+    {
+      "id_cliente": "C01",
+      "edad": 29.0,
+      "plan": "basico",
+      "abandono": 0
+    },
+    {
+      "id_cliente": "C02",
+      "edad": null,
+      "plan": "premium",
+      "abandono": 1
+    },
+    {
+      "id_cliente": "C03",
+      "edad": 44.0,
+      "plan": "basico",
+      "abandono": 0
+    },
+    {
+      "id_cliente": "C04",
+      "edad": 35.0,
+      "plan": "premium",
+      "abandono": 1
+    }
   ]
 }
 ```
@@ -169,7 +198,7 @@ Documento generado automáticamente ejecutando `ejemplos_api.py` contra `servici
     {
       "columna": "Complains",
       "operacion": "codificar_indicadores",
-      "motivo": "Variable categórica con 2 categorías; aplicar one-hot encoding ajustado sobre entrenamiento con manejo de categorías no vistas."
+      "motivo": "Variable categórica con 2 categorías; aplicar one-hot encoding ajustado exclusivamente sobre la partición de entrenamiento."
     },
     {
       "columna": "Subscription Length",
@@ -209,12 +238,12 @@ Documento generado automáticamente ejecutando `ejemplos_api.py` contra `servici
     {
       "columna": "Tariff Plan",
       "operacion": "codificar_indicadores",
-      "motivo": "Variable categórica con 2 categorías; aplicar one-hot encoding ajustado sobre entrenamiento con manejo de categorías no vistas."
+      "motivo": "Variable categórica con 2 categorías; aplicar one-hot encoding ajustado exclusivamente sobre la partición de entrenamiento."
     },
     {
       "columna": "Status",
       "operacion": "codificar_indicadores",
-      "motivo": "Variable categórica con 2 categorías; aplicar one-hot encoding ajustado sobre entrenamiento con manejo de categorías no vistas."
+      "motivo": "Variable categórica con 2 categorías; aplicar one-hot encoding ajustado exclusivamente sobre la partición de entrenamiento."
     },
     {
       "columna": "Age",
@@ -293,5 +322,177 @@ Documento generado automáticamente ejecutando `ejemplos_api.py` contra `servici
       "problema": "String should have at least 3 characters"
     }
   ]
+}
+```
+
+### E-08 · Previsualizar transformaciones ETL sin modificar el original (RF-04)
+
+- **Petición:** `POST /etl/previsualizar`
+- **Estado HTTP:** `200`
+
+```json
+{
+  "dataset_id": "clientes",
+  "objetivo": "abandono",
+  "filas_antes": 4,
+  "filas_despues": 4,
+  "columnas_antes": 4,
+  "columnas_despues": 4,
+  "nulos_antes": 1,
+  "nulos_despues": 0,
+  "duplicados_eliminados": 0,
+  "filas_objetivo_nulo_eliminadas": 0,
+  "columnas_resultantes": [
+    "edad",
+    "plan__basico",
+    "plan__premium",
+    "abandono"
+  ],
+  "operaciones_aplicadas": [
+    {
+      "columna": "id_cliente",
+      "operacion": "eliminar",
+      "detalle": "Columna excluida del conjunto transformado.",
+      "nulos_corregidos": 0
+    },
+    {
+      "columna": "edad",
+      "operacion": "imputar_mediana",
+      "detalle": "Imputados 1 nulo(s) con mediana=35.0.",
+      "nulos_corregidos": 1
+    },
+    {
+      "columna": "plan",
+      "operacion": "codificar_indicadores",
+      "detalle": "Expandida en 2 columna(s) indicadora(s) 0/1.",
+      "nulos_corregidos": 0
+    },
+    {
+      "columna": "abandono",
+      "operacion": "conservar",
+      "detalle": "Columna objetivo preservada sin alteración.",
+      "nulos_corregidos": 0
+    }
+  ],
+  "advertencias": [
+    "Nota metodológica: el CSV descargado aplica las transformaciones sobre el conjunto completo para exploración; al entrenar modelos definitivos, reajusta imputación y escalado solo sobre train."
+  ],
+  "muestra_filas": [
+    {
+      "edad": 29.0,
+      "plan__basico": 1,
+      "plan__premium": 0,
+      "abandono": 0
+    },
+    {
+      "edad": 35.0,
+      "plan__basico": 0,
+      "plan__premium": 1,
+      "abandono": 1
+    },
+    {
+      "edad": 44.0,
+      "plan__basico": 1,
+      "plan__premium": 0,
+      "abandono": 0
+    },
+    {
+      "edad": 35.0,
+      "plan__basico": 0,
+      "plan__premium": 1,
+      "abandono": 1
+    }
+  ],
+  "sha256_resultado": "7621fd00043dd48e23df58914beb41f36793b77c9b878f1c4c3f96320146114e",
+  "archivo_original_intacto": true,
+  "trace_id": "<uuid-trace-id>"
+}
+```
+
+### E-09 · Ejecutar ETL tras aprobación explícita y generar CSV limpio + script (RF-04)
+
+- **Petición:** `POST /etl/ejecutar`
+- **Estado HTTP:** `200`
+
+```json
+{
+  "dataset_id": "clientes",
+  "objetivo": "abandono",
+  "filas_antes": 4,
+  "filas_despues": 4,
+  "columnas_antes": 4,
+  "columnas_despues": 4,
+  "nulos_antes": 1,
+  "nulos_despues": 0,
+  "duplicados_eliminados": 0,
+  "filas_objetivo_nulo_eliminadas": 0,
+  "columnas_resultantes": [
+    "edad",
+    "plan__basico",
+    "plan__premium",
+    "abandono"
+  ],
+  "operaciones_aplicadas": [
+    {
+      "columna": "id_cliente",
+      "operacion": "eliminar",
+      "detalle": "Columna excluida del conjunto transformado.",
+      "nulos_corregidos": 0
+    },
+    {
+      "columna": "edad",
+      "operacion": "imputar_mediana",
+      "detalle": "Imputados 1 nulo(s) con mediana=35.0.",
+      "nulos_corregidos": 1
+    },
+    {
+      "columna": "plan",
+      "operacion": "codificar_indicadores",
+      "detalle": "Expandida en 2 columna(s) indicadora(s) 0/1.",
+      "nulos_corregidos": 0
+    },
+    {
+      "columna": "abandono",
+      "operacion": "conservar",
+      "detalle": "Columna objetivo preservada sin alteración.",
+      "nulos_corregidos": 0
+    }
+  ],
+  "advertencias": [
+    "Nota metodológica: el CSV descargado aplica las transformaciones sobre el conjunto completo para exploración; al entrenar modelos definitivos, reajusta imputación y escalado solo sobre train."
+  ],
+  "muestra_filas": [
+    {
+      "edad": 29.0,
+      "plan__basico": 1,
+      "plan__premium": 0,
+      "abandono": 0
+    },
+    {
+      "edad": 35.0,
+      "plan__basico": 0,
+      "plan__premium": 1,
+      "abandono": 1
+    },
+    {
+      "edad": 44.0,
+      "plan__basico": 1,
+      "plan__premium": 0,
+      "abandono": 0
+    },
+    {
+      "edad": 35.0,
+      "plan__basico": 0,
+      "plan__premium": 1,
+      "abandono": 1
+    }
+  ],
+  "sha256_resultado": "7621fd00043dd48e23df58914beb41f36793b77c9b878f1c4c3f96320146114e",
+  "archivo_original_intacto": true,
+  "trace_id": "<uuid-trace-id>",
+  "csv_limpio": "edad,plan__basico,plan__premium,abandono\n29.0,1,0,0\n35.0,0,1,1\n44.0,1,0,0\n35.0,0,1,1\n",
+  "nombre_archivo_limpio": "clientes_limpio.csv",
+  "script_python": "\"\"\"Pipeline ETL reproducible generado por ModelLab AI.\"\"\"\n\nfrom __future__ import annotations\n\nimport sys\nfrom pathlib import Path\n\nimport pandas as pd\n\n\ndef ejecutar_etl(ruta_entrada: Path, ruta_salida: Path) -> pd.DataFrame:\n    df = pd.read_csv(ruta_entrada)\n    df.columns = [\" \".join(str(c).split()) for c in df.columns]\n\n    # Excluir filas sin etiqueta objetivo (abandono)\n    df = df.dropna(subset=['abandono']).copy()\n\n    if 'id_cliente' in df.columns:\n        df = df.drop(columns=['id_cliente'])\n    if 'edad' in df.columns:\n        df['edad'] = pd.to_numeric(df['edad'], errors='coerce')\n        med = df['edad'].median()\n        df['edad'] = df['edad'].fillna(0.0 if pd.isna(med) else med)\n    if 'plan' in df.columns:\n        serie = df['plan'].fillna('desconocido').astype(str)\n        dummies = pd.get_dummies(serie, prefix='plan', prefix_sep='__', dtype=int)\n        idx = df.columns.get_loc('plan')\n        df = pd.concat([df.iloc[:, :idx], dummies, df.iloc[:, idx + 1:]], axis=1)\n\n    ruta_salida.parent.mkdir(parents=True, exist_ok=True)\n    df.to_csv(ruta_salida, index=False)\n    return df\n\n\nif __name__ == \"__main__\":\n    entrada = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(\"clientes.csv\")\n    salida = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(\"clientes_limpio.csv\")\n    resultado = ejecutar_etl(entrada, salida)\n    print(f\"ETL completado: {len(resultado)} filas x {len(resultado.columns)} columnas -> {salida}\")\n",
+  "nombre_script": "pipeline_etl_clientes.py"
 }
 ```

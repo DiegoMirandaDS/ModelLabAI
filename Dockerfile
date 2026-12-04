@@ -12,6 +12,7 @@ COPY servicio/ servicio/
 COPY src/ src/
 COPY docs/rag/ docs/rag/
 COPY data/raw/iranian_churn.csv data/raw/iranian_churn.csv
+COPY data/ejemplos/ data/ejemplos/
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/salidas/api \

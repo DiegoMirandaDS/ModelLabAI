@@ -23,23 +23,26 @@ Ambas imágenes usan `python:3.12-slim`, copian e instalan dependencias antes de
 
 [`servicio/config.py`](../servicio/config.py) lee `ENTORNO`, `MODELO` y `GEMINI_API_KEY` de forma diferida al atender peticiones, sin exigir clave al importar ni al arrancar. `GET /salud` informa `"clave_modelo": "configurado"` o `"sin clave"` sin exponer ningún valor secreto. [`.env.example`](../.env.example) mantiene `GEMINI_API_KEY=` vacía.
 
-## Verificaciones ejecutadas y alcance pendiente
+## Verificaciones ejecutadas
 
 ```bash
 python verificar_dockerfile.py
 python verificar_dockerfile.py interfaz/Dockerfile
-python buscar_secretos.py
+python buscar_secretos.py modellab-ai/api:0.3
+python buscar_secretos.py modellab-ai/interfaz:0.3
+python verificar_imagen.py modellab-ai/api:0.3
+python verificar_stack.py
 python verificar_entrega.py
 python -m pytest -q
 ```
 
-Resultados comprobados en entorno local:
+Resultados comprobados en contenedores Docker (Docker Engine 29.6.2, Docker Compose v5.3.1):
 
 - `verificar_dockerfile.py` (raíz e `interfaz/Dockerfile`): **7 de 7 reglas cumplidas** en ambos archivos.
-- `buscar_secretos.py`: **5 de 5 comprobaciones cumplidas** (sin secretos en archivos, `.env` ignorado y no versionado, `.env.example` sin valores secretos).
-- `verificar_entrega.py`: **7 de 7 comprobaciones cumplidas** (composición con dos servicios, 6 secciones de `README.md`, 5 variables documentadas, archivos citados existentes, puertos `8000` y `8080` documentados, registro de verificación cruzada válido y auditoría de secretos).
-- `pytest -q`: **147 pruebas aprobadas** (`120` Gate 2 + `24` API + `3` interfaz web en `tests/test_interfaz.py`, cubriendo flujo completo CSV → perfil → recomendación → RAG y respuesta `502` ante API caída).
-
-**Limitación de entorno registrada:** durante la comprobación local el motor de Docker Desktop no estaba iniciado en Windows (`npipe:////./pipe/dockerDesktopLinuxEngine`), por lo que la construcción real de imágenes y la ejecución de `python verificar_imagen.py`, `python buscar_secretos.py modellab-ai/api:0.3` y `python verificar_stack.py` quedan registradas como aplazadas en [`docs/verificacion_cruzada.md`](verificacion_cruzada.md) hasta iniciar Docker Desktop.
+- `buscar_secretos.py` sobre `modellab-ai/api:0.3` y `modellab-ai/interfaz:0.3`: **5 de 5 comprobaciones cumplidas** en ambas imágenes (sin secretos en archivos, `.env` ignorado y no versionado, `.env.example` limpio y `SEC-5` sin secretos en capas ni entorno de imagen).
+- `verificar_imagen.py modellab-ai/api:0.3`: **4 de 4 comprobaciones cumplidas** (contenedor `healthy`, usuario no root `uid=10001`, sin `GEMINI_API_KEY` embebida y `20/20` casos HTTP en verde).
+- `verificar_stack.py`: **7 de 7 comprobaciones cumplidas** (`compose.yaml` válido, `docker compose up -d --build --wait`, `api` e `interfaz` en estado `healthy`, respuesta `/salud`, comunicación `interfaz -> api` en `/preguntar`, `20/20` casos HTTP y apagado limpio con `docker compose down`).
+- `verificar_entrega.py`: **7 de 7 comprobaciones cumplidas** (composición con dos servicios, secciones de `README.md`, variables documentadas, archivos citados existentes, puertos `8000` y `8080`, registro de verificación cruzada con `VC-1` a `VC-6` en `PASA` y auditoría de secretos).
+- `pytest -q`: **214 pruebas aprobadas** (incluyendo suite de Gate 2, pruebas HTTP de API, interfaz web y pruebas parciales aisladas).
 
 [Verificación cruzada](verificacion_cruzada.md) · [Práctica del bloque 37](https://learning-pro.skillnest.com/mod/page/view.php?id=23490) · [Actividad core del bloque 38](https://learning-pro.skillnest.com/mod/page/view.php?id=23493)

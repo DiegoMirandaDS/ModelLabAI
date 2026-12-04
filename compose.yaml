@@ -7,9 +7,11 @@ services:
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       MODELO: ${MODELO:-simulado}
+      PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
       ENTORNO: ${ENTORNO:-desarrollo}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      API_TRAZAS_PATH: ${API_TRAZAS_PATH:-salidas/api/trazas_api.jsonl}
     ports:
       - "8000:8000"
 

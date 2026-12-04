@@ -93,6 +93,37 @@ def test_interfaz_flujo_completo_con_api(monkeypatch, tmp_path):
     assert r_rag.status_code == 200
     assert any("iranian-churn.md" in f for f in r_rag.json()["fuentes"])
 
+    import json
+
+    plan_json = json.dumps(
+        {
+            "objetivo": "abandono",
+            "operaciones": [
+                {"columna": p["columna"], "operacion": p["operacion"]}
+                for p in r_rec.json()["plan_etl"]
+            ],
+            "eliminar_duplicados_exactos": False,
+            "eliminar_objetivo_nulo": True,
+            "aprobacion_explicita": True,
+        }
+    )
+    r_prev = cliente_ui.post(
+        "/api/etl/previsualizar",
+        files={"archivo": ("clientes_ui.csv", CSV_VALIDO.encode("utf-8"), "text/csv")},
+        data={"plan_json": plan_json},
+    )
+    assert r_prev.status_code == 200
+    assert r_prev.json()["nulos_despues"] == 0
+
+    r_exec = cliente_ui.post(
+        "/api/etl/ejecutar",
+        files={"archivo": ("clientes_ui.csv", CSV_VALIDO.encode("utf-8"), "text/csv")},
+        data={"plan_json": plan_json},
+    )
+    assert r_exec.status_code == 200
+    assert "csv_limpio" in r_exec.json()
+    assert "script_python" in r_exec.json()
+
 
 def test_interfaz_responde_502_si_api_no_disponible(monkeypatch):
     monkeypatch.setattr(interfaz_main.httpx2, "Client", _PuenteCaido)

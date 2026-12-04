@@ -30,10 +30,10 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 31 · Práctica | [Trazabilidad y seguridad del RAG](bloque-31-practica-trazabilidad.md) | Eventos por consulta, consumo y filtrado de contexto |
 | 32 · Core | [Versionado y supervisión](bloque-32-core-gobernanza.md) | Prompts aprobados, decisiones persistentes y matriz de riesgos |
 | S1 · Gate 2 | [Verificación local](gate-2-verificacion-local.md) | Clon limpio, criterios obligatorios y autoevaluación |
-| 33–34 · Core | [Diseño funcional y plan por hitos](bloque-34-core-diseno-funcional.md) | Ficha funcional, diagrama M3, revisión del alcance y verificadores |
+| 33–34 · Core | [Diseño funcional y plan por hitos](bloque-34-core-diseno-funcional.md) | [Ficha funcional](ficha_diseno_funcional.md), diagrama M3, [revisión del alcance](revision_alcance.md) y verificadores |
 | 35–36 · Core | [Servicio FastAPI y pruebas HTTP](bloque-36-core-fastapi.md) | Perfilador genérico, API validada, errores uniformes y [registro HTTP](registro_pruebas.md) |
 | 37–38 · Core | [Contenerización, interfaz y Compose](bloque-38-core-docker-compose.md) | Interfaz web, Dockerfiles, `compose.yaml`, secretos y [verificación cruzada](verificacion_cruzada.md) |
-| 39–41 · Core | [Integración E2E y pruebas parciales](bloque-41-core-integracion-e2e.md) | Cadena modular, pruebas parciales, escenarios E2E, bitácora y [registro](registro_ejecucion.md) |
+| 39–41 · Core | [Integración E2E y pruebas parciales](bloque-41-core-integracion-e2e.md) | Cadena modular, [pruebas parciales](pruebas_parciales.md), [bitácora](bitacora_ajustes.md), [respaldos](respaldos.md) y [registro](registro_ejecucion.md) |
 | 42–43 · Core | [QA, fundamentación y seguridad](bloque-43-core-qa-seguridad.md) | [Matriz de pruebas](matriz_pruebas.md), [alucinaciones](registro_alucinaciones.md), mitigaciones y [riesgos](matriz_riesgos.md) |
 | 44–45 · Core | [Documentación técnica y transferencia](bloque-45-core-documentacion-transferencia.md) | [Referencia API](api.md), [decisiones](decisiones.md), [limitaciones](limitaciones.md), [diario de fricción](diario_de_friccion.md) y prueba en frío |
 
