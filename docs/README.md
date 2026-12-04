@@ -36,6 +36,7 @@ El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos
 | 39–41 · Core | [Integración E2E y pruebas parciales](bloque-41-core-integracion-e2e.md) | Cadena modular, [pruebas parciales](pruebas_parciales.md), [bitácora](bitacora_ajustes.md), [respaldos](respaldos.md) y [registro](registro_ejecucion.md) |
 | 42–43 · Core | [QA, fundamentación y seguridad](bloque-43-core-qa-seguridad.md) | [Matriz de pruebas](matriz_pruebas.md), [alucinaciones](registro_alucinaciones.md), mitigaciones y [riesgos](matriz_riesgos.md) |
 | 44–45 · Core | [Documentación técnica y transferencia](bloque-45-core-documentacion-transferencia.md) | [Referencia API](api.md), [decisiones](decisiones.md), [limitaciones](limitaciones.md), [diario de fricción](diario_de_friccion.md) y prueba en frío |
+| S2 · Gate 3 | [Informe del Gate 3](gate3.md) | [Guion de defensa](defensa.md), [respaldo de demo](demo_respaldo.md), `medir_guion.py`, `ensayo_demo.py` y `verificar_gate3.py` |
 
 ## Evidencias e integración inicial
 

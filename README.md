@@ -119,6 +119,9 @@ python verificar_readme.py
 python generar_api_md.py --comprobar
 python verificar_transferencia.py
 python verificar_decisiones.py
+python medir_guion.py
+python ensayo_demo.py --comprobar
+python verificar_gate3.py --con-docker
 ```
 
 ## Decisiones técnicas
@@ -147,8 +150,9 @@ Inventario completo trazado a sus riesgos y decisiones en [`docs/limitaciones.md
 - `interfaz/`: aplicación web y su contenedor independiente (`interfaz/Dockerfile`, `interfaz/requirements.txt`).
 - `src/`: módulos del Gate 2 (perfilado CLI, perfilador genérico CSV, chains, agente, ETL y RAG en Chroma).
 - `tests/`: pruebas de regresión de Gate 2, pruebas HTTP de API e interfaz y pruebas parciales aisladas en `tests/parciales/`.
-- `docs/`: ficha funcional, diagramas, referencia viva `docs/api.md`, matrices de prueba/riesgo, decisiones, limitaciones y evidencias.
+- `docs/`: ficha funcional, diagramas, referencia viva `docs/api.md`, matrices de prueba/riesgo, decisiones, limitaciones, guion (`docs/defensa.md`), respaldo (`docs/demo_respaldo.md`), informe (`docs/gate3.md`) y evidencias.
 - `Dockerfile`, `.dockerignore` y `compose.yaml`: empaquetado y orquestación de ambos contenedores.
+- `medir_guion.py`, `ensayo_demo.py`, `rubrica_gate3.py` y `verificar_gate3.py`: verificación de la defensa, ensayo cronometrado de la demo y evaluación integral del Gate 3.
 
 ## Problemas frecuentes
 
