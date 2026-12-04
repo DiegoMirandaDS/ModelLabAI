@@ -3,8 +3,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-03 18:15:02 |
-| Commit del código | 9ad4895 (sin cambios) |
+| Fecha (UTC) | 2026-12-04 22:56:14 |
+| Commit del código | 698ddd9 (sin cambios) |
 | Destino probado | interfaz (http://127.0.0.1:8080) -> api (http://127.0.0.1:8000) |
 | Salud interfaz | ok |
 
@@ -14,12 +14,12 @@
 |---|---|---|
 | Perfilador Python (`src/perfilador_generico.py`) | real | Perfilado determinista local |
 | Corpus técnico (`docs/rag/`) | real | Recuperación léxica sobre secciones Markdown |
-| Modelo (`servicio/modelo.py`) | simulado | clave_modelo=sin clave |
+| Modelo (`servicio/modelo.py`) | simulado | clave_modelo=configurado |
 | Servicio FastAPI (`servicio/main.py`) | real | HTTP en puerto 8000 |
 | Interfaz web (`interfaz/main.py`) | real | HTTP en puerto 8080 |
 
 Escenarios: 12 de 12 cumplidos
-Pruebas automáticas: 211 pasan, 0 fallan
+Pruebas automáticas: 238 pasan, 0 fallan
 
 | Escenario | Categoría | Resultado |
 |---|---|---|
@@ -39,12 +39,12 @@ Pruebas automáticas: 211 pasan, 0 fallan
 <!-- AUTO:FIN -->
 ## Qué se observó
 
-Los 12 escenarios end-to-end (5 categorías) pasaron a través de la interfaz (:8080) hacia la API (:8000) con la cadena completa de recuperación, fundamentación (`servicio/fundamentacion.py`) y filtro de seguridad (`servicio/seguridad.py`), obteniendo resultados idénticos en dos corridas consecutivas y 211 pruebas automáticas en verde. Las variantes con sinónimos (`nulos`/`faltantes`, `repetidas`/`duplicados`, `leakage`/`fuga`) recuperaron las secciones esperadas de `docs/rag/` y las preguntas fuera de alcance devolvieron abstención con `fuentes: []`.
+Los 12 escenarios end-to-end (5 categorías) pasaron sobre la pila contenerizada en Docker Compose (`interfaz` en `:8080` hacia `api` en `:8000`, ambos en estado `healthy`) atravesando la cadena completa de recuperación, fundamentación (`servicio/fundamentacion.py`) y filtro de seguridad (`servicio/seguridad.py`), con resultados idénticos en dos corridas consecutivas y 238 pruebas automáticas en verde. Las variantes con sinónimos (`nulos`/`faltantes`, `repetidas`/`duplicados`, `leakage`/`fuga`) recuperaron las secciones esperadas de `docs/rag/` y las preguntas fuera de alcance devolvieron abstención con `fuentes: []`.
 
 ## Qué no se probó
 
-No se ejecutó la generación remota con el modelo real Gemini (`MODELO=real`), ya que la corrida usó `ModeloSimulado` (`MODELO=simulado`) sin clave externa, ni se ejecutó dentro de contenedores Docker Compose porque Docker Desktop estaba detenido en el host Windows durante esta corrida (se levantaron procesos Uvicorn locales en `:8000` y `:8080`). Tampoco se midió concurrencia con múltiples usuarios simultáneos.
+No se ejecutó la generación remota contra Gemini (`MODELO=real`), ya que la corrida operó con `ModeloSimulado` (`MODELO=simulado`) para mantener repetibilidad sin consumo de cuota externa. Tampoco se evaluó concurrencia con múltiples usuarios simultáneos ni carga sostenida sobre archivos CSV cercanos al límite de 5 MB.
 
 ## Siguiente paso
 
-Validar esta misma ejecución dentro de contenedores Docker Compose (`docker compose up -d --build`) con `verificar_stack.py` una vez activo Docker Desktop, iterar mejoras funcionales sobre la interfaz y el servicio según validación de producto, y consolidar la defensa final del proyecto (Unidad 3.7).
+Ejecutar el verificador integral del Gate 3 con contenedores (`python verificar_gate3.py --con-docker --escribir`) para emitir `docs/gate3.md`, y realizar la demostración en vivo junto con la defensa técnica sobre `docs/defensa.md` y el plan B en `docs/demo_respaldo.md`.
