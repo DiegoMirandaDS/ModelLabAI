@@ -45,4 +45,10 @@ Resultados comprobados en contenedores Docker (Docker Engine 29.6.2, Docker Comp
 - `verificar_entrega.py`: **7 de 7 comprobaciones cumplidas** (composición con dos servicios, secciones de `README.md`, variables documentadas, archivos citados existentes, puertos `8000` y `8080`, registro de verificación cruzada con `VC-1` a `VC-6` en `PASA` y auditoría de secretos).
 - `pytest -q`: **214 pruebas aprobadas** (incluyendo suite de Gate 2, pruebas HTTP de API, interfaz web y pruebas parciales aisladas).
 
+## Evidencia de contenedores en ejecución
+
+Captura de Docker Desktop mostrando el stack `modellab-ai` activo con los contenedores `api-1` (`8000:8000`) e `interfaz-1` (`8080:8000`) en ejecución:
+
+![Contenedores Docker Compose en ejecución](docker_contenedores_funcionando.jpg)
+
 [Verificación cruzada](verificacion_cruzada.md) · [Práctica del bloque 37](https://learning-pro.skillnest.com/mod/page/view.php?id=23490) · [Actividad core del bloque 38](https://learning-pro.skillnest.com/mod/page/view.php?id=23493)
