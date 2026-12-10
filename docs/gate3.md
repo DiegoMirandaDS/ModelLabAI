@@ -48,8 +48,8 @@ Resultado: APRUEBA
 
 ## Lo que este informe no demuestra
 
-- Que la presentacion de diapositivas se haya maquetado: solo se mide el guion y su tabla.
-- Que el tiempo de la demo sea el de una persona real: es una estimacion a 130 palabras por minuto.
-- Que los criterios no compensables sean los definitivos del evaluador.
-- Lo que solo confirma el evaluador durante la defensa (ver seccion anterior).
-- Lo que vive en los contenedores, si el modo ejecutado fue sin Docker.
+- Calidad visual y exposición oral: los verificadores validan la estructura del guion (docs/defensa.md) y su tabla de láminas, pero no evalúan el diseño de docs/presentacion_gate3.pdf, la claridad al exponer ni el ritmo real frente al jurado.
+- Tiempos reales en vivo: la duración de la presentación es una referencia aproximada y el ensayo cronometrado (ensayo_demo.py) no contempla cambios de ventana, pausas de explicación ni preguntas imprevistas.
+- Comportamiento bajo API externa en producción: la batería automatizada corre en modo simulado (MODELO=simulado) para ser repetible sin red, por lo que no mide latencia, disponibilidad ni límites de cuota de Gemini en tiempo real.
+- Rendimiento predictivo de modelos entrenados: ModelLab AI se acota a perfilado determinista, recomendación con citas y preparación ETL; no entrena ni evalúa modelos de machine learning en producción.
+- Validación humana y criterio del jurado: el puntaje refleja la rúbrica automatizada local y queda sujeto a la confirmación del evaluador durante la defensa (ver sección anterior).

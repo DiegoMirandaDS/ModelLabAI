@@ -1,6 +1,6 @@
 # Guion de la defensa técnica — ModelLab AI
 
-Duración total: 8 minutos, más preguntas del jurado. Se calcula a 130 palabras por minuto; la demostración se ejecuta en vivo y no se lee.
+Duración aproximada: ~8 minutos de exposición (más espacio para preguntas del jurado). Sirve como guía de apoyo para la presentación oral; la demostración se ejecuta en vivo.
 
 ## 1. Problema (1 min)
 
