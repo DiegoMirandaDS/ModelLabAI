@@ -165,6 +165,14 @@ Inventario completo trazado a sus riesgos y decisiones en [`docs/limitaciones.md
 
 El [índice de documentación](docs/README.md) y el [índice de evidencias](docs/evidencias/README.md) enlazan las entregas del Gate 2 y del Módulo 3 (Bloques 33–45). El CSV de demostración cuenta con [atribución, licencia y huella](data/README.md).
 
+## Uso de inteligencia artificial en el desarrollo
+
+Durante el desarrollo de ModelLab AI se utilizaron herramientas de inteligencia artificial generativa —principalmente **Gemini 4 Neon** y **GPT 6.2 Sol**— como apoyo en tareas específicas, con revisión, adaptación y validación final a cargo del autor:
+
+- **Diseño del frontend:** apoyo en el diseño visual, maquetación, estilos y flujo interactivo de la interfaz web (`interfaz/`).
+- **Documentación:** correcciones de redacción, claridad técnica y organización de la estructura de los documentos del repositorio (`README.md` y `docs/`).
+- **Investigación y fundamentos:** búsqueda y contraste de fuentes técnicas, referencias bibliográficas y metodologías aplicadas en el diseño del proyecto.
+
 ## Autor
 
 Diego Miranda
