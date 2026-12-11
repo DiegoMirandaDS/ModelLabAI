@@ -3,8 +3,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-11 01:14:43 |
-| Commit del código | 9f4a0ca (sin cambios) |
+| Fecha (UTC) | 2026-12-11 01:40:38 |
+| Commit del código | d102f2e (sin cambios) |
 | Destino probado | interfaz (http://127.0.0.1:8080) -> api (http://127.0.0.1:8000) |
 | Salud interfaz | ok |
 
@@ -19,7 +19,7 @@
 | Interfaz web (`interfaz/main.py`) | real | HTTP en puerto 8080 |
 
 Escenarios: 12 de 12 cumplidos
-Pruebas automáticas: 238 pasan, 0 fallan
+Pruebas automáticas: 240 pasan, 0 fallan
 
 | Escenario | Categoría | Resultado |
 |---|---|---|
