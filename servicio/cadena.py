@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from collections import Counter
 import logging
+import math
+from pathlib import Path
 import re
 import unicodedata
 from typing import Any
@@ -66,6 +68,30 @@ SINONIMOS = {
     "numerica": "numericos",
     "numericas": "numericos",
     "numerico": "numericos",
+    "atipicos": "outliers",
+    "atipico": "outliers",
+    "extremos": "outliers",
+    "extremo": "outliers",
+    "escalar": "escalado",
+    "normalizar": "escalado",
+    "normalizacion": "escalado",
+    "estandarizar": "escalado",
+    "codificar": "codificacion",
+    "onehot": "onehotencoder",
+    "calibrar": "calibracion",
+    "calibrada": "calibracion",
+    "calibradas": "calibracion",
+    "hiperparametro": "hiperparametros",
+    "tuning": "hiperparametros",
+    "overfitting": "sobreajuste",
+    "explicabilidad": "interpretabilidad",
+    "interpretable": "interpretabilidad",
+    "boosting": "gradient",
+    "lineal": "lineales",
+    "residuo": "residuos",
+    "pliegues": "kfold",
+    "folds": "kfold",
+    "frecuencias": "frecuencia",
 }
 
 _corpus_cache: list[dict[str, Any]] | None = None
@@ -122,23 +148,40 @@ def recuperar(
     k: int = 2,
     corpus: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, str]]:
-    """Recupera hasta k fragmentos relevantes con contrato {fuente, texto}."""
+    """Recupera hasta k fragmentos relevantes ponderados por IDF con contrato {fuente, texto}."""
     tokens_q = tokenizar(pregunta)
     if not tokens_q:
         return []
     fuente_corpus = corpus if corpus is not None else cargar_corpus()
-    candidatos: list[tuple[float, dict[str, Any]]] = []
+    if not fuente_corpus:
+        return []
+
+    total_docs = len(fuente_corpus)
+    analizados: list[tuple[dict[str, Any], set[str], set[str]]] = []
+    df: Counter[str] = Counter()
     for sec in fuente_corpus:
         tokens_sec = sec.get("tokens") or tokenizar(
             f"{sec.get('fuente', '')} {sec.get('titulo', '')} {sec.get('texto', '')}"
         )
+        titulo_tokens = tokenizar(f"{sec.get('fuente', '')} {sec.get('titulo', '')}")
+        analizados.append((sec, tokens_sec, titulo_tokens))
+        df.update(tokens_sec)
+
+    candidatos: list[tuple[float, dict[str, Any]]] = []
+    for sec, tokens_sec, titulo_tokens in analizados:
         solapamiento = tokens_q & tokens_sec
         if not solapamiento:
             continue
-        titulo_tokens = tokenizar(f"{sec.get('fuente', '')} {sec.get('titulo', '')}")
-        bonus = len(tokens_q & titulo_tokens) * 0.5
-        if len(solapamiento) >= 2 or (len(solapamiento) == 1 and bonus > 0):
-            candidatos.append((len(solapamiento) + bonus, sec))
+        solapamiento_titulo = tokens_q & titulo_tokens
+        if len(solapamiento) >= 2 or (len(solapamiento) == 1 and solapamiento_titulo):
+            puntaje = sum(
+                math.log((total_docs + 1) / (df[t] + 1)) + 1.0 for t in solapamiento
+            )
+            bonus = 0.5 * sum(
+                math.log((total_docs + 1) / (df[t] + 1)) + 1.0
+                for t in solapamiento_titulo
+            )
+            candidatos.append((puntaje + bonus, sec))
     candidatos.sort(key=lambda item: (-item[0], item[1]["fuente"]))
     return [
         {"fuente": sec["fuente"], "texto": sec["texto"]}
