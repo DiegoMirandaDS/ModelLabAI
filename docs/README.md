@@ -1,6 +1,6 @@
 # Documentación de ModelLab AI
 
-El código se ubica en `src/`, las pruebas en `tests/`, los documentos técnicos en `docs/` y los registros de ejecución en `docs/evidencias/`. Las pruebas se ejecutan desde la raíz con `python -m pytest`; las ubicaciones exactas de las cores figuran en sus documentos.
+El código se organiza en `servicio/` (API FastAPI), `interfaz/` (aplicación web) y `src/` (módulos CLI, agente, ETL y RAG), las pruebas en `tests/`, los documentos técnicos en `docs/` y los registros de ejecución en `docs/evidencias/`. Las pruebas se ejecutan desde la raíz con `python -m pytest`; las ubicaciones exactas de las cores figuran en sus documentos.
 
 ## Producto y datos de prueba
 
