@@ -47,4 +47,4 @@ No se ejecutó la generación remota contra Gemini (`MODELO=real`), ya que la co
 
 ## Siguiente paso
 
-Ejecutar el verificador integral del Gate 3 con contenedores (`python verificar_gate3.py --con-docker --escribir`) para emitir `docs/gate3.md`, y realizar la demostración en vivo junto con la defensa técnica sobre `docs/defensa.md` y el plan B en `docs/demo_respaldo.md`.
+Validar la cadena completa en `MODELO=real` con cuota controlada de Gemini y ejecutar una prueba de carga básica con archivos CSV cercanos al límite de 5 MB antes de una eventual puesta en producción.
