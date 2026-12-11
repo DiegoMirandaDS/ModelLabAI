@@ -83,7 +83,7 @@ PASOS = [
         "titulo": "Un error uniforme",
         "dices": (
             "Con un dataset inexistente, responde 404 con código y mensaje "
-            "uniformes, sin repetir la entrada."
+            "uniformes, sin trazas internas."
         ),
         "servidor": "con_modelo",
         "peticion": {"metodo": "GET", "ruta": "/datasets/ventas_999"},

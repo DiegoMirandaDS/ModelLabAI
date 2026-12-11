@@ -44,7 +44,7 @@ Respuesta (200):
 
 ## PASO-4 Un error uniforme
 
-Qué dices: Con un dataset inexistente, responde 404 con código y mensaje uniformes, sin repetir la entrada.
+Qué dices: Con un dataset inexistente, responde 404 con código y mensaje uniformes, sin trazas internas.
 
 Petición: `GET /datasets/ventas_999`
 

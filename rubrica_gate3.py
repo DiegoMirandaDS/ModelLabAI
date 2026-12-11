@@ -23,7 +23,7 @@ CRITERIOS = [
     },
     {
         "id": "C3",
-        "nombre": "Integracion IA, orquestacion y RAG",
+        "nombre": "Integración IA, orquestación y RAG",
         "peso": 15,
         "fuentes": ["mitigaciones", "ia"],
     },
@@ -35,7 +35,7 @@ CRITERIOS = [
     },
     {
         "id": "C5",
-        "nombre": "QA, pruebas y evaluacion de calidad",
+        "nombre": "QA, pruebas y evaluación de calidad",
         "peso": 10,
         "fuentes": ["pytest", "matriz", "parciales"],
     },
@@ -47,13 +47,13 @@ CRITERIOS = [
     },
     {
         "id": "C7",
-        "nombre": "Documentacion tecnica",
+        "nombre": "Documentación técnica",
         "peso": 5,
         "fuentes": ["readme", "transferencia"],
     },
     {
         "id": "C8",
-        "nombre": "Demo y defensa tecnica",
+        "nombre": "Demo y defensa técnica",
         "peso": 10,
         "fuentes": ["guion", "demo", "respaldo"],
     },
@@ -62,7 +62,7 @@ CRITERIOS = [
 NO_COMPENSABLES = [
     {
         "id": "NC-1",
-        "nombre": "La solucion se ejecuta de punta a punta en el entorno contenerizado",
+        "nombre": "La solución se ejecuta de punta a punta en el entorno contenerizado",
         "fuentes": ["frio", "demo", "stack", "ejecucion"],
     },
     {
@@ -72,22 +72,22 @@ NO_COMPENSABLES = [
     },
     {
         "id": "NC-3",
-        "nombre": "La demo se ejecuta en vivo sobre la solucion construida, no sobre material grabado",
+        "nombre": "La demo se ejecuta en vivo sobre la solución construida, no sobre material grabado",
         "fuentes": [],
-        "evaluador": "Que la demostracion corra en vivo, en la defensa.",
+        "evaluador": "Que la demostración corra en vivo, en la defensa.",
     },
     {
         "id": "NC-4",
         "nombre": "Sin credenciales ni datos reales en el repositorio ni en el corpus",
         "fuentes": ["secretos"],
-        "evaluador": "Que los datos del corpus sean publicos o simulados sin PII real.",
+        "evaluador": "Que los datos del corpus sean públicos o simulados sin PII real.",
     },
 ]
 
 ENTREGABLES = [
-    ("Codigo y contenedor", ["Dockerfile", "compose.yaml", "servicio/main.py"]),
-    ("README tecnico", ["README.md"]),
+    ("Código y contenedor", ["Dockerfile", "compose.yaml", "servicio/main.py"]),
+    ("README técnico", ["README.md"]),
     ("Matrices de prueba y riesgo", ["docs/matriz_pruebas.md", "docs/matriz_riesgos.md"]),
     ("Demo en vivo", ["ensayo_demo.py", "docs/demo_respaldo.md"]),
-    ("Presentacion ejecutiva", ["docs/defensa.md"]),
+    ("Presentación ejecutiva", ["docs/defensa.md"]),
 ]

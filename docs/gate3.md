@@ -13,38 +13,38 @@ Resultado: APRUEBA
 |----|----------|------|--------|-----------|
 | C1 | Problema, requerimientos y arquitectura | 10 | 10.0 | ficha 1/1, decisiones 7/7 |
 | C2 | Funcionamiento end-to-end | 25 | 25.0 | frio 5/5, demo 8/8, stack 7/7, ejecucion 5/5 |
-| C3 | Integracion IA, orquestacion y RAG | 15 | 15.0 | mitigaciones 17/17, ia 33/33 |
+| C3 | Integración IA, orquestación y RAG | 15 | 15.0 | mitigaciones 17/17, ia 33/33 |
 | C4 | Backend FastAPI y Docker | 15 | 15.0 | servicio 8/8, api_md 1/1, dockerfile 7/7, compose 7/7 |
-| C5 | QA, pruebas y evaluacion de calidad | 10 | 10.0 | pytest 238/238, matriz 6/6, parciales 5/5 |
+| C5 | QA, pruebas y evaluación de calidad | 10 | 10.0 | pytest 238/238, matriz 6/6, parciales 5/5 |
 | C6 | Seguridad, riesgos y trazabilidad | 10 | 10.0 | riesgos 6/6, secretos 5/5, registro 6/6 |
-| C7 | Documentacion tecnica | 5 | 5.0 | readme 8/8, transferencia 4/4 |
-| C8 | Demo y defensa tecnica | 10 | 10.0 | guion 9/9, demo 8/8, respaldo 8/8 |
+| C7 | Documentación técnica | 5 | 5.0 | readme 8/8, transferencia 4/4 |
+| C8 | Demo y defensa técnica | 10 | 10.0 | guion 9/9, demo 8/8, respaldo 8/8 |
 
 ## No compensables
 
 | ID | Criterio | Estado |
 |----|----------|--------|
-| NC-1 | La solucion se ejecuta de punta a punta en el entorno contenerizado | cumple |
+| NC-1 | La solución se ejecuta de punta a punta en el entorno contenerizado | cumple |
 | NC-2 | El servicio expone endpoints funcionales y validados | cumple |
-| NC-3 | La demo se ejecuta en vivo sobre la solucion construida, no sobre material grabado | lo confirma el evaluador |
+| NC-3 | La demo se ejecuta en vivo sobre la solución construida, no sobre material grabado | lo confirma el evaluador |
 | NC-4 | Sin credenciales ni datos reales en el repositorio ni en el corpus | cumple |
 
 ## Lo que confirma el evaluador
 
 | ID | Qué confirma |
 |----|--------------|
-| NC-3 | Que la demostracion corra en vivo, en la defensa. |
-| NC-4 | Que los datos del corpus sean publicos o simulados sin PII real. |
+| NC-3 | Que la demostración corra en vivo, en la defensa. |
+| NC-4 | Que los datos del corpus sean públicos o simulados sin PII real. |
 
 ## Entregables
 
 | Entregable | Archivos |
 |------------|----------|
-| Codigo y contenedor | Dockerfile, compose.yaml, servicio/main.py |
-| README tecnico | README.md |
+| Código y contenedor | Dockerfile, compose.yaml, servicio/main.py |
+| README técnico | README.md |
 | Matrices de prueba y riesgo | docs/matriz_pruebas.md, docs/matriz_riesgos.md |
 | Demo en vivo | ensayo_demo.py, docs/demo_respaldo.md |
-| Presentacion ejecutiva | docs/defensa.md |
+| Presentación ejecutiva | docs/defensa.md |
 
 ## Lo que este informe no demuestra
 
