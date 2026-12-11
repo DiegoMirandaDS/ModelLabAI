@@ -1,7 +1,7 @@
 # Ficha de Diseño Funcional
 
 ## 1. Problema de negocio
-Un equipo de analítica y ciencia de datos revisa cerca de 12 conjuntos de datos tabulares nuevos al mes (estimación) antes de decidir limpieza y validación para tareas de clasificación. Hoy cada analista inspecciona a mano en hojas de cálculo o scripts aislados las dimensiones, tipos de columnas, nulos, duplicados, códigos atípicos y desbalance de la columna objetivo, lo que toma unos 90 minutos por archivo (estimación) y produce criterios heterogéneos entre integrantes del equipo. Se espera que cualquier integrante cargue un archivo CSV y obtenga en menos de 2 minutos un diagnóstico estadístico verificable, una propuesta estructurada de preparación por columna y criterios de validación documentados con respaldo técnico.
+Un equipo de analítica y ciencia de datos revisa cerca de 12 conjuntos de datos tabulares nuevos al mes antes de decidir limpieza y validación para tareas de clasificación. Hoy cada analista inspecciona a mano en hojas de cálculo o scripts aislados las dimensiones, tipos de columnas, nulos, duplicados, códigos atípicos y desbalance de la columna objetivo, lo que toma unos 90 minutos por archivo y produce criterios heterogéneos entre integrantes del equipo. Se espera que cualquier integrante cargue un archivo CSV y obtenga en menos de 2 minutos un diagnóstico estadístico verificable, una propuesta estructurada de preparación por columna y criterios de validación documentados con respaldo técnico.
 
 ## 2. Requerimientos y alcance (MVP)
 ### Requerimientos funcionales
