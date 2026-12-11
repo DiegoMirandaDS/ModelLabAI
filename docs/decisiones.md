@@ -13,8 +13,8 @@ Cada decisión documenta su estado, el contexto que la originó, la decisión to
 ## D-02 Recuperación léxica local en modo simulado sobre el corpus técnico
 
 - **Estado:** vigente
-- **Contexto:** El corpus técnico `docs/rag/` cuenta con diez secciones Markdown y el servicio debe poder probarse y demostrarse de forma repetible sin red ni claves externas.
-- **Decisión:** En `MODELO=simulado`, `servicio/cadena.py` recupera secciones directamente desde `docs/rag/` mediante normalización sin tildes y tabla de sinónimos técnicos del dominio.
+- **Contexto:** El corpus técnico `docs/rag/` cuenta con dieciocho secciones Markdown y el servicio debe poder probarse y demostrarse de forma repetible sin red ni claves externas.
+- **Decisión:** En `MODELO=simulado`, `servicio/cadena.py` recupera secciones directamente desde `docs/rag/` mediante normalización sin tildes, ponderación léxica IDF y tabla de sinónimos técnicos del dominio.
 - **Alternativas descartadas:** Exigir embeddings remotos de Gemini en cada prueba automática; se descartó porque rompe la reproducibilidad offline y consume cuota en pruebas de regresión.
 - **Costo:** No comprende paráfrasis amplias ni consultas en inglés fuera de los sinónimos declarados, lo cual queda registrado en LIM-01 y R-09.
 
