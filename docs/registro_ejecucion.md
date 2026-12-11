@@ -3,8 +3,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-04 22:56:14 |
-| Commit del código | 698ddd9 (sin cambios) |
+| Fecha (UTC) | 2026-12-11 01:14:43 |
+| Commit del código | 9f4a0ca (sin cambios) |
 | Destino probado | interfaz (http://127.0.0.1:8080) -> api (http://127.0.0.1:8000) |
 | Salud interfaz | ok |
 
