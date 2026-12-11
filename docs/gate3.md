@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-10
 Modo: con Docker
-Huella de la evidencia: 601bbe347bdb
+Huella de la evidencia: d4a5de03bf0d
 Puntaje: 100.0 de 100 (umbral 60)
 Nota: 7.0 (escala 1 a 7; 60 puntos dan 4.0)
 Resultado: APRUEBA
@@ -13,9 +13,9 @@ Resultado: APRUEBA
 |----|----------|------|--------|-----------|
 | C1 | Problema, requerimientos y arquitectura | 10 | 10.0 | ficha 1/1, decisiones 7/7 |
 | C2 | Funcionamiento end-to-end | 25 | 25.0 | frio 5/5, demo 8/8, stack 7/7, ejecucion 5/5 |
-| C3 | Integración IA, orquestación y RAG | 15 | 15.0 | mitigaciones 17/17, ia 33/33 |
+| C3 | Integración IA, orquestación y RAG | 15 | 15.0 | mitigaciones 17/17, ia 35/35 |
 | C4 | Backend FastAPI y Docker | 15 | 15.0 | servicio 8/8, api_md 1/1, dockerfile 7/7, compose 7/7 |
-| C5 | QA, pruebas y evaluación de calidad | 10 | 10.0 | pytest 238/238, matriz 6/6, parciales 5/5 |
+| C5 | QA, pruebas y evaluación de calidad | 10 | 10.0 | pytest 240/240, matriz 6/6, parciales 5/5 |
 | C6 | Seguridad, riesgos y trazabilidad | 10 | 10.0 | riesgos 6/6, secretos 5/5, registro 6/6 |
 | C7 | Documentación técnica | 5 | 5.0 | readme 8/8, transferencia 4/4 |
 | C8 | Demo y defensa técnica | 10 | 10.0 | guion 9/9, demo 8/8, respaldo 8/8 |
