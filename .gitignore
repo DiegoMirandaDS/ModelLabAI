@@ -28,3 +28,6 @@ __pycache__/
 
 # Índice vectorial generado
 /vectorstore/
+
+# Registro de observabilidad generado en ejecución
+/logs/consultas.jsonl

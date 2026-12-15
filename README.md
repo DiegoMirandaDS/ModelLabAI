@@ -18,6 +18,10 @@ Asistente de preparación de datos y modelado tabular desarrollado en la Especia
   <sub>Interfaz web de ModelLab AI (adaptable automáticamente a tema claro y oscuro): carga de CSV, métricas de calidad y perfilado determinista en Python.</sub>
 </p>
 
+### Video demostrativo
+
+- [Ver demostración de ModelLab AI (Docker, consulta de punta a punta, bloqueo de prompt injection y observabilidad)](https://drive.google.com/file/d/1oazIVHJciEPcSmJjwDBsd5T9MlSJof5l/view?usp=sharing)
+
 ### Capacidades principales
 
 | Capacidad | Implementación en el proyecto |
@@ -112,6 +116,7 @@ En Windows PowerShell, la activación del entorno es `.venv\Scripts\Activate.ps1
 - `GEMINI_MODEL` (configuración): modelo de generación para modo real y scripts CLI (`gemini-3.5-flash-lite`).
 - `GEMINI_EMBEDDING_MODEL` (configuración): modelo de embeddings para indexación RAG en CLI (`gemini-embedding-001`).
 - `API_TRAZAS_PATH` (configuración): ruta del registro operativo JSONL de la API (`salidas/api/trazas_api.jsonl`), solo con metadatos sin PII.
+- `API_OBSERVABILIDAD_PATH` (configuración): ruta del registro de observabilidad JSONL por consulta (`logs/consultas.jsonl`) con fecha, pregunta sanitizada, latencia por etapa, tokens de entrada/salida y costo estimado en USD.
 
 ## Cómo arrancar
 
@@ -144,7 +149,8 @@ API_URL=http://127.0.0.1:8000 uvicorn interfaz.main:app --host 127.0.0.1 --port 
 
 1. **Salud de contenedores:** `docker compose ps` muestra `api` e `interfaz` en estado `healthy`, y `GET http://127.0.0.1:8000/salud` responde `"estado": "ok"`.
 2. **Flujo web:** abre `http://127.0.0.1:8080`, carga un `.csv` o pulsa **Iranian Churn (UCI)**, revisa el perfil determinista y pulsa **Generar recomendación ETL y modelado**. En el panel **Asistente RAG**, pregunta *"¿Por qué se conserva el valor 10 de Charge Amount?"* y comprueba la cita de `docs/rag/iranian-churn.md`.
-3. **Verificación en frío y en contenedores:**
+3. **Observabilidad por consulta:** revisa las últimas líneas registradas en `logs/consultas.jsonl` (montado como volumen desde el contenedor `api`, junto con el volumen `vectorstore_data` para el índice Chroma). Cada línea incluye `fecha`, `pregunta`, `latencia_por_etapa_ms`, `tokens_entrada`, `tokens_salida` y `costo_estimado_usd`.
+4. **Verificación en frío y en contenedores:**
    ```bash
    python probar_en_frio.py
    python verificar_stack.py
@@ -201,11 +207,27 @@ python verificar_gate3.py --con-docker
 
 ## Arquitectura
 
-La solución separa la interfaz web (`interfaz`, puerto `8080`) y la API (`api`, puerto `8000`) en dos contenedores independientes sobre la red de `compose.yaml`. El perfilado determinista y las capas de seguridad/fundamentación actúan antes y después del modelo generativo, respaldados por el corpus técnico en `docs/rag/`.
+La solución separa la interfaz web (`interfaz`, puerto `8080`) y la API (`api`, puerto `8000`) en dos contenedores independientes sobre la red de `compose.yaml`, con volumen persistente `vectorstore_data` para el índice vectorial y volumen `./logs:/app/logs` para el registro de observabilidad `logs/consultas.jsonl`. El perfilado determinista y las capas de seguridad/fundamentación actúan antes y después del modelo generativo, respaldados por el corpus técnico en `docs/rag/`.
 
 <p align="center">
   <img src="docs/diagrama_arquitectura_m3.png" alt="Diagrama de arquitectura de ModelLab AI" width="95%" />
 </p>
+
+### Flujo de una consulta
+
+```mermaid
+flowchart LR
+    U["Usuario (Web :8080 / API :8000)"] --> V["Validación Pydantic"]
+    V --> S1["Capa 1: Filtro de inyección<br/>(servicio/seguridad.py)"]
+    S1 -->|Patrón sospechoso| R0["Rechazo controlado<br/>(0 tokens LLM)"]
+    S1 -->|Benigna| REC["Capa 2: Recuperación RAG<br/>docs/rag/ (k=2) + filtro fragmentos"]
+    REC --> PR["Capa 3: Prompt delimitado<br/>system / human + &lt;contexto&gt;"]
+    PR --> GEN["Generación<br/>(simulado o Gemini)"]
+    GEN --> SAL["Capa 4: Limpieza de salida<br/>y chequeo de fundamentación"]
+    SAL --> RES["Respuesta JSON con citas<br/>y trace_id"]
+    R0 --> OBS["Observabilidad JSONL<br/>(logs/consultas.jsonl)"]
+    RES --> OBS
+```
 
 ## Decisiones técnicas
 
@@ -215,8 +237,18 @@ Detalle completo con alternativas descartadas y costos en [`docs/decisiones.md`]
 - **D-02:** Recuperación léxica local con sinónimos técnicos sobre `docs/rag/` en modo simulado.
 - **D-03:** Modo `MODELO=simulado` por defecto y rechazo explícito HTTP `503` en `MODELO=real` sin clave.
 - **D-04:** Contratos explícitos en cada frontera y formato uniforme de errores HTTP sin eco de entrada.
-- **D-05:** Defensa en capas contra inyección, fuga de datos y alucinaciones (`servicio/seguridad.py` + `servicio/fundamentacion.py`).
+- **D-05:** Defensa en capas contra inyección, alucinaciones y fuga de datos (`servicio/seguridad.py` + `servicio/fundamentacion.py`).
 - **D-06:** Dos contenedores independientes (`api` e `interfaz`) y referencia viva de endpoints en `docs/api.md`.
+
+### Justificación de técnicas de IA, modelo y parámetros
+
+| Dimensión | Elección | Justificación técnica |
+|---|---|---|
+| **Técnicas combinadas** | Cadenas LCEL + RAG + Agente | Las cadenas LCEL (`src/orquestacion.py`) encadenan diagnóstico, preparación y estrategia con fallbacks; el RAG (`src/rag_indice.py`, `src/rag.py`, `servicio/cadena.py`) fundamenta respuestas en los 9 documentos de `docs/rag/`; el agente (`src/agente.py`) decide herramientas deterministas cuando el usuario pregunta hechos del dataset. |
+| **Modelos** | `gemini-3.5-flash-lite` y `gemini-embedding-001` (con `simulado` por defecto) | Menor latencia y costo por millón de tokens en benchmark ([`docs/comparacion_modelos.md`](docs/comparacion_modelos.md) y [`docs/bloque-28-core-latencia-costo.md`](docs/bloque-28-core-latencia-costo.md)); el modo `simulado` asegura pruebas y demos deterministas sin dependencia de red. |
+| **Fragmentación (`chunk_size`)** | `chunk_size=1600`, `chunk_overlap=150` por sección `##` | Respeta límites semánticos por sección Markdown y evita cortar reglas de ETL o métricas a la mitad ([`docs/bloque-24-practica-indice.md`](docs/bloque-24-practica-indice.md)). |
+| **Recuperación (`k`)** | `k=2` en `/consultas`, `k=3` en `/recomendar`, `k=4` en evaluación Chroma | Balancea precisión y exhaustividad sin inflar contexto ni diluir citas ([`docs/bloque-27-evaluacion-recuperacion.md`](docs/bloque-27-evaluacion-recuperacion.md)). |
+| **Herramientas del agente** | `consultar_perfil_dataset` y `calcular_balance_objetivo` (`@tool`) | Separan metadatos estructurales de conteos de `Churn` para evitar ambigüedad de invocación y alucinación numérica ([`docs/bloque-21-practica-agente-herramientas.md`](docs/bloque-21-practica-agente-herramientas.md)). |
 
 ## Limitaciones conocidas
 
@@ -245,6 +277,7 @@ Inventario completo trazado a sus riesgos y decisiones en [`docs/limitaciones.md
 - **`failed to connect to the docker API`:** inicia Docker Desktop y habilita la integración WSL2 con Ubuntu si ejecutas desde WSL.
 - **`/salud` indica `"clave_modelo": "sin clave"`:** es normal sin `GEMINI_API_KEY` en `.env`. En `MODELO=simulado` todo opera sin clave; en `MODELO=real` sin clave la API devuelve HTTP `503`.
 - **La interfaz devuelve HTTP `502` (`api_no_disponible`):** verifica `docker compose logs api` y que `API_URL` apunte a `http://api:8000` en `compose.yaml`.
+- **No se escribe `logs/consultas.jsonl` al correr en Docker sobre Linux/WSL:** el contenedor `api` corre como usuario no root (`uid 10001`); asegúrate de que la carpeta local `logs/` tenga permisos de escritura (`chmod a+rwx logs`).
 
 ## Documentación e historial académico
 

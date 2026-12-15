@@ -15,8 +15,8 @@ COPY data/raw/iranian_churn.csv data/raw/iranian_churn.csv
 COPY data/ejemplos/ data/ejemplos/
 
 RUN useradd --create-home --uid 10001 app \
-    && mkdir -p /app/salidas/api \
-    && chown -R app:app /app/salidas
+    && mkdir -p /app/salidas/api /app/logs /app/vectorstore \
+    && chown -R app:app /app/salidas /app/logs /app/vectorstore
 USER app
 
 EXPOSE 8000

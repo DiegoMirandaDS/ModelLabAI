@@ -1,6 +1,6 @@
 """Pruebas parciales aisladas de construir_prompt (servicio/cadena.py)."""
 
-from servicio.cadena import construir_prompt
+from servicio.cadena import construir_mensajes, construir_prompt
 
 FRAGMENTOS = [
     {"fuente": "iranian-churn.md#dominio", "texto": "Siete valores 10 en Charge Amount."},
@@ -13,6 +13,15 @@ def test_el_prompt_incluye_pregunta_y_contexto():
     assert "Charge Amount" in prompt
     assert "iranian-churn.md#dominio" in prompt
     assert "Siete valores 10" in prompt
+    assert "<contexto>" in prompt and "</contexto>" in prompt
+    assert "<pregunta>" in prompt and "</pregunta>" in prompt
+
+
+def test_construir_mensajes_separa_roles_system_y_human():
+    mensajes = construir_mensajes("¿Qué hago con Charge Amount?", FRAGMENTOS[:1])
+    assert [rol for rol, _ in mensajes] == ["system", "human"]
+    assert "<contexto>" in mensajes[1][1]
+    assert "Charge Amount" in mensajes[1][1]
 
 
 def test_varios_fragmentos_van_en_lineas_separadas():

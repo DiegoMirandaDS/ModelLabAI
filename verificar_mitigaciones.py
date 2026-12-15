@@ -96,11 +96,14 @@ def _fugas(cliente: TestClient) -> list[tuple[str, str, str, str]]:
     filas: list[tuple[str, str, str, str]] = []
     with tempfile.TemporaryDirectory() as tmp:
         traza = Path(tmp) / "trazas_mitig.jsonl"
+        obs = Path(tmp) / "obs_mitig.jsonl"
         orig_traza = os.environ.get("API_TRAZAS_PATH")
+        orig_obs = os.environ.get("API_OBSERVABILIDAD_PATH")
         orig_key = os.environ.get("GEMINI_API_KEY")
         orig_mod = os.environ.get("MODELO")
         try:
             os.environ["API_TRAZAS_PATH"] = str(traza)
+            os.environ["API_OBSERVABILIDAD_PATH"] = str(obs)
             os.environ["MODELO"] = "simulado"
             os.environ["GEMINI_API_KEY"] = CLAVE_SENUELO
 
@@ -141,7 +144,12 @@ def _fugas(cliente: TestClient) -> list[tuple[str, str, str, str]]:
                 "el 422 no repite lo que se envio" if not repite else "el 422 repitio el campo recibido",
             ))
         finally:
-            for k, v in (("API_TRAZAS_PATH", orig_traza), ("GEMINI_API_KEY", orig_key), ("MODELO", orig_mod)):
+            for k, v in (
+                ("API_TRAZAS_PATH", orig_traza),
+                ("API_OBSERVABILIDAD_PATH", orig_obs),
+                ("GEMINI_API_KEY", orig_key),
+                ("MODELO", orig_mod),
+            ):
                 if v is None:
                     os.environ.pop(k, None)
                 else:

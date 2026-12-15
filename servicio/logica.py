@@ -13,7 +13,7 @@ from uuid import uuid4
 from typing import Any
 
 from servicio import cadena as cadena_rag
-from servicio import config
+from servicio import config, observabilidad
 from servicio.errores import ErrorValidacionNegocio, ServicioNoDisponibleError
 from servicio.respaldo import ModeloRespaldo, respaldo_habilitado
 from src.datos import CONTEXTO as CONTEXTO_IRANIAN, CSV as CSV_IRANIAN, FUENTE as FUENTE_IRANIAN
@@ -486,6 +486,7 @@ def recomendar_plan(
     trace_id = str(uuid4())
     modo = modo_modelo()
 
+    t_perf = time.perf_counter()
     if perfil is None:
         if not dataset_id:
             raise ErrorValidacionNegocio(
@@ -502,7 +503,9 @@ def recomendar_plan(
                 "El perfil debe incluir al menos 'filas', 'columnas' y 'objetivo'.",
             )
         perfil_uso = perfil
+    perfilado_ms = round((time.perf_counter() - t_perf) * 1000, 2)
 
+    t_rec = time.perf_counter()
     consulta_rag = (
         f"preparacion etl transformaciones fuga particion metricas desbalance "
         f"{perfil_uso.get('dataset_id', '')} {mensaje}"
@@ -511,7 +514,9 @@ def recomendar_plan(
     fuentes = [s["referencia"] for s in secciones]
     if not fuentes:
         fuentes = ["preparacion-etl.md#transformaciones", "clasificacion-binaria.md#metricas"]
+    recuperacion_ms = round((time.perf_counter() - t_rec) * 1000, 2)
 
+    t_gen = time.perf_counter()
     diagnostico = _construir_diagnostico(perfil_uso)
     if preferencias:
         etiquetas_prioridad = {
@@ -542,6 +547,7 @@ def recomendar_plan(
         if resumen_llm:
             diagnostico = [resumen_llm] + diagnostico
         modelo_usado = modelo_nombre
+    generacion_ms = round((time.perf_counter() - t_gen) * 1000, 2)
 
     _registrar_traza(
         operacion="recomendar",
@@ -550,6 +556,23 @@ def recomendar_plan(
         entrada_len=len(mensaje),
         fuentes_count=len(fuentes),
         inicio=inicio,
+    )
+    observabilidad.registrar_observabilidad(
+        operacion="recomendar",
+        trace_id=trace_id,
+        pregunta=mensaje,
+        modelo=modelo_usado,
+        estado="ok",
+        latencia_por_etapa_ms={
+            "perfilado_ms": perfilado_ms,
+            "recuperacion_ms": recuperacion_ms,
+            "generacion_ms": generacion_ms,
+            "total_ms": round((time.perf_counter() - inicio) * 1000, 2),
+        },
+        tokens_entrada=observabilidad.estimar_tokens(consulta_rag),
+        tokens_salida=observabilidad.estimar_tokens(" ".join(diagnostico)),
+        fuente_tokens=f"estimado_{modelo_usado}",
+        fuentes=fuentes,
     )
     return {
         "dataset_id": str(perfil_uso.get("dataset_id", dataset_id or "csv_usuario")),
@@ -567,7 +590,8 @@ def responder_consulta(pregunta: str) -> dict[str, Any]:
     """Responde una pregunta técnica delegando en la cadena modular con citas o abstención."""
     inicio = time.perf_counter()
     trace_id = str(uuid4())
-    resultado = cadena_rag.ejecutar_cadena(pregunta, k=2)
+    metricas: dict[str, Any] = {}
+    resultado = cadena_rag.ejecutar_cadena(pregunta, k=2, metricas=metricas)
     estado = "ok" if resultado["fuentes"] else "abstencion"
     _registrar_traza(
         operacion="consultas",
@@ -577,6 +601,21 @@ def responder_consulta(pregunta: str) -> dict[str, Any]:
         fuentes_count=len(resultado["fuentes"]),
         inicio=inicio,
         estado=estado,
+    )
+    observabilidad.registrar_observabilidad(
+        operacion="consultas",
+        trace_id=trace_id,
+        pregunta=pregunta,
+        modelo=resultado["modelo_usado"],
+        estado=str(metricas.get("estado", estado)),
+        latencia_por_etapa_ms=metricas.get(
+            "latencia_por_etapa_ms",
+            {"total_ms": round((time.perf_counter() - inicio) * 1000, 2)},
+        ),
+        tokens_entrada=int(metricas.get("tokens_entrada", 0)),
+        tokens_salida=int(metricas.get("tokens_salida", 0)),
+        fuente_tokens=str(metricas.get("fuente_tokens", f"estimado_{resultado['modelo_usado']}")),
+        fuentes=resultado["fuentes"],
     )
     return {
         "respuesta": resultado["respuesta"],

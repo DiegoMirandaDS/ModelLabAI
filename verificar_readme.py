@@ -28,7 +28,7 @@ SECCIONES = {
     "problemas": "Problemas frecuentes",
 }
 MODULOS = {"pytest", "venv", "uvicorn", "pip", "src"}
-PERMITIDAS = {".env", ".venv", "salidas/api/trazas_api.jsonl"}
+PERMITIDAS = {".env", ".venv", "salidas/api/trazas_api.jsonl", "logs/consultas.jsonl"}
 EXTENSIONES = (".py", ".md", ".yaml", ".txt", ".png", ".example")
 
 

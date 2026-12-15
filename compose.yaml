@@ -12,6 +12,10 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
       API_TRAZAS_PATH: ${API_TRAZAS_PATH:-salidas/api/trazas_api.jsonl}
+      API_OBSERVABILIDAD_PATH: ${API_OBSERVABILIDAD_PATH:-logs/consultas.jsonl}
+    volumes:
+      - ./logs:/app/logs
+      - vectorstore_data:/app/vectorstore
     ports:
       - "8000:8000"
 
@@ -25,3 +29,6 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+volumes:
+  vectorstore_data:
